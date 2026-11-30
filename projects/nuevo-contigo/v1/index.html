@@ -510,14 +510,21 @@
      con 9 (las 10 columnas que caben) y las que sobran quedan en el scroll lateral */
   @media (min-width:601px){
     .mv-wrap:has(.mv-tabla[data-extra]){overflow-x:auto;overflow-y:hidden;padding-bottom:6px}
-    .mv-tabla[data-extra]{width:calc(65px + (100% - 65px) * var(--mv-n) / 9);min-width:0;margin:0;border-spacing:8px 10px}
+    .mv-tabla[data-extra]{width:calc(65px + (100% - 65px) * var(--mv-n) / 8.7);min-width:0;margin:0;border-spacing:8px 10px}
   }
   /* Títulos de columna fijos: al bajar, una copia del encabezado queda pegada bajo la barra superior y sigue el scroll lateral */
   .mv-fija{position:sticky;z-index:2;height:0;top:80px}
-  .mv-fija-in{position:absolute;top:0;overflow:hidden;padding:6px 0;background:var(--Background-Grey-Light,#F7F7F7);box-shadow:0 4px 6px -4px rgba(61,75,92,.25);opacity:0;visibility:hidden;transition:opacity .12s}
+  .mv-fija-in{position:absolute;top:0;left:0;width:100%;max-width:100%;overflow:hidden;contain:paint;padding:6px 0;background:var(--Background-Grey-Light,#F7F7F7);box-shadow:0 4px 6px -4px rgba(61,75,92,.25);opacity:0;visibility:hidden;transition:opacity .12s}
   .mv-fija.on .mv-fija-in{opacity:1;visibility:visible}
   .mv-tabla.mv-tabla--fija{table-layout:fixed;margin:0!important;min-width:0!important}
   .mv-tabla--fija th{box-sizing:border-box}
+  .mv-tabla th:has(.mv-ord){padding-left:2px;padding-right:2px}
+  .mv-ord{display:inline-flex;align-items:center;justify-content:center;gap:3px;width:100%;padding:0;border:0;background:none;font:inherit;color:inherit;line-height:inherit;cursor:pointer}
+  .mv-ord span{min-width:0}
+  .mv-ord-ico{flex:none}
+  .mv-ord.asc .o-down,.mv-ord.desc .o-up{opacity:.3}
+  .mv-ord:focus-visible{outline:2px solid #0099DE;outline-offset:2px;border-radius:4px}
+  .mv-tabla--fija .mv-ord{pointer-events:auto}
   .mv-pags[hidden]{display:none}
   .mv-pags{display:flex;align-items:center;justify-content:center;gap:16px}
   .mv-flecha{display:inline-flex;padding:0;border:0;background:none;cursor:pointer}
@@ -554,11 +561,26 @@
   @keyframes mvfEntra{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
   @media (prefers-reduced-motion:reduce){.mvf{animation:none}}
   .mvf-x{position:absolute;top:42px;right:12px;z-index:1;display:flex;padding:0;border:0;background:#fff;cursor:pointer;border-radius:8px}
-  .mvf-cuerpo{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:48px;padding:0 0 8px}
+  .mvf-cuerpo{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:24px;padding:0 0 8px}
   .mvf-tit{margin:0;padding-right:40px;font-family:Montserrat,sans-serif;font-size:18px;line-height:26px;font-weight:700;color:#404040}
-  .mvf-cuerpo .mvf-tit+.mvf-sec{margin-top:-24px}
+  .mvf-cuerpo .mvf-tit+.mvf-sec{margin-top:0}
   .mvf-sec{display:flex;flex-direction:column;gap:16px;margin:0;padding:0;border:0;min-width:0}
   .mvf-sec[hidden]{display:none}
+  /* Tipo de aporte, Opciones de retiros y Personalizar columnas: contenedor gris claro que las separa */
+  #mvf-opc-retiros{padding:16px;border-radius:8px;background:var(--Background-Grey-Light,#F7F7F7)}
+  /* Personalizar columnas: caja blanca con la lista (nombre a la izquierda, casilla a la derecha) y caja aparte con "Seleccionar todo" en switch */
+  #mvf-cols-sec,#mvf-opc-aportes{gap:12px}
+  .mvf-caja{padding:12px 16px;border:1px solid #E9E9E9;border-radius:8px;background:#fff}
+  .mvf-caja.mvf-lista-der{display:flex;flex-direction:column;gap:8px;padding:12px 16px}
+  .mvf-lista-der .mvf-cb{justify-content:space-between;flex-direction:row-reverse;padding:0 0 0 4px}
+  .mvf-lista-der .mvf-cb input{width:20px;height:20px;border-radius:4px}
+  .mvf-lista-der .mvf-cb input:checked{background-size:20px 20px;box-shadow:0 0 6px rgba(0,199,61,.55)}
+  .mvf-todo-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px;font-family:'Open Sans',sans-serif;font-size:14px;line-height:22px;color:#404040;cursor:pointer}
+  .mvf-todo-sw input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:40px;height:22px;margin:0;border-radius:11px;background:#CFCFCF;cursor:pointer;transition:background .15s,box-shadow .15s}
+  .mvf-todo-sw input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+  .mvf-todo-sw input:checked{background:#00C73D;box-shadow:0 0 8px rgba(0,199,61,.55)}
+  .mvf-todo-sw input:checked::after{left:21px}
+  .mvf-todo-sw input:focus-visible{outline:2px solid #0099DE;outline-offset:2px}
   .mvf-sec>legend.mvf-lbl{float:left;width:100%;margin-bottom:0}
   .mvf-sec>legend.mvf-lbl+*{clear:both}
   .mvf-lbl{padding:0;font-family:'Open Sans',sans-serif;font-size:14px;line-height:22px;font-weight:700;color:#404040}
@@ -4086,9 +4108,11 @@ document.addEventListener('DOMContentLoaded',()=>{
     retiros:[['tipo','Tipo',f=>tipoVisible(f.tipo)],['fecha','Fecha efectiva',f=>f.fecha],['bruto','Valor bruto',f=>pesos(f.bruto)],['neto','Valor neto',f=>pesos(f.neto)],['metodo','Método de pago',f=>METODO[f.metodo]],['dest','Destinatario',f=>f.dest==='titular'?'Titular':'Tercero'],['iddest','ID Destinatario',f=>f.dest==='titular'?'CC ***1111':'CC ***5523'],['cuenta','Cuenta bancaria',f=>f.banco?CUENTA[f.banco]:'—'],['banco','Banco destino',f=>f.banco?BANCO[f.banco]:'—']],
     aportes:[['tipo','Tipo',f=>tipoVisible(f.tipo)],['fecha','Fecha efectiva',f=>f.fecha],['bruto','Valor bruto',f=>pesos(f.bruto)],['neto','Valor neto',f=>pesos(f.neto)],['capital','Saldo capital',f=>pesos(f.capital)],['rend','Saldo rendimientos',f=>pesos(f.rend)],['conting','Cuenta contingente',f=>SINO(f.conting)],['cert','Aporte certificado',f=>SINO(f.cert)],['exento','Aporte exento',f=>SINO(f.exento)],['traslado','Aporte traslado',f=>SINO(f.traslado)],['rentab','Rentabilidad histórica',f=>f.rentab.toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2})+' % E.A.']]
   };
+  const ORD_ICO='<svg class="mv-ord-ico" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#00C73D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="o-up"><path d="M5 13V3"/><path d="M2 6l3-3 3 3"/></g><g class="o-down"><path d="M11 3v10"/><path d="M8 10l3 3 3-3"/></g></svg>';
   const OPCR=['d:titular','d:tercero','m:cheque','m:girado','m:ach','b:bogota','b:bancolombia','b:bbva'];
   const st={tipo:'todos',periodo:'60',desde:'',hasta:'',opc:new Set(['cert','nocert','exento','noexento','conting','noconting']),opcr:new Set(OPCR),cols:{base:new Set(COLS.base.map(c=>c[0])),aportes:new Set(COLS.aportes.map(c=>c[0])),retiros:new Set(COLS.retiros.map(c=>c[0])),transferencias:new Set(COLS.transferencias.map(c=>c[0]))}};
   let pag=1;
+  const orden={col:null,dir:1}; // ordenar filas por columna (flechas en los títulos)
   const grupoDe=k=>k==='aportes'||k==='retiros'||k==='transferencias'?k:'base';
   const grupoCols=()=>grupoDe(st.tipo);
   function lista(){
@@ -4096,6 +4120,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     const R=rangoPeriodo(); if(R) L=L.filter(f=>{ const x=fecha(f.fecha); return x>=R[0]&&x<=R[1]; });
     if(st.tipo==='retiros'){ const o=st.opcr; L=L.filter(f=>o.has('d:'+f.dest)&&o.has('m:'+f.metodo)&&(!f.banco||o.has('b:'+f.banco))); }
     if(st.tipo==='aportes'){ const o=st.opc; L=L.filter(f=>(f.cert?o.has('cert'):o.has('nocert'))&&(f.exento?o.has('exento'):o.has('noexento'))&&(f.conting?o.has('conting'):o.has('noconting'))); }
+    const c=orden.col&&COLS[grupoCols()].find(x=>x[0]===orden.col);
+    if(c){ const v=f=>c[0]==='fecha'?fecha(f.fecha).getTime():typeof f[c[0]]==='number'?f[c[0]]:typeof f[c[0]]==='boolean'?+f[c[0]]:String(c[2](f));
+      L=[...L].sort((a,b)=>{ const x=v(a), y=v(b); return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'es'))*orden.dir; }); }
     return L;
   }
   const porPag=()=>tam.value==='todos'?Math.max(1,lista().length):(Number(tam.value)||10), total=()=>Math.max(1,Math.ceil(lista().length/porPag()));
@@ -4117,7 +4144,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     const L=lista(), n=porPag(), filas=L.slice((pag-1)*n,pag*n);
     const cols=COLS[grupoCols()].filter(c=>st.cols[grupoCols()].has(c[0]));
     { const tb=th.closest('table'); tb.dataset.grupo=grupoCols(); if(cols.length>9){ tb.dataset.extra=''; tb.style.setProperty('--mv-n',cols.length); } else { delete tb.dataset.extra; tb.style.removeProperty('--mv-n'); } }
-    th.innerHTML='<tr><th scope="col" class="mv-det">Detalles</th>'+cols.map(c=>'<th scope="col">'+c[1]+'</th>').join('')+'</tr>';
+    th.innerHTML='<tr><th scope="col" class="mv-det">Detalles</th>'+cols.map(c=>{ const on=orden.col===c[0]; return '<th scope="col"'+(on?' aria-sort="'+(orden.dir>0?'ascending':'descending')+'"':'')+'><button type="button" class="mv-ord'+(on?(orden.dir>0?' asc':' desc'):'')+'" data-ord="'+c[0]+'" aria-label="Ordenar por '+c[1]+'"><span>'+c[1]+'</span>'+ORD_ICO+'</button></th>'; }).join('')+'</tr>';
     const movil=['tipo','fecha','bruto','neto','capital','rend'];
     tb.innerHTML=filas.length?filas.map(f=>'<tr><td class="mv-det" data-col="det"><button type="button" class="mv-ojo" aria-label="Ver detalle: '+tipoVisible(f.tipo)+' del '+f.fecha+'">'+EYE+'</button></td>'+cols.map(c=>'<td data-col="'+c[0]+'"'+(movil.includes(c[0])?'':' class="mv-solo-esc"')+'>'+c[2](f)+'</td>').join('')+'</tr>').join('')
       :'<tr><td colspan="'+(cols.length+1)+'" class="mv-vacio">No hay movimientos con estos filtros.</td></tr>';
@@ -4139,8 +4166,9 @@ document.addEventListener('DOMContentLoaded',()=>{
     document.querySelector('.mv-pags').hidden=T===1; // una sola página: sin paginación
   }
   function elegirTipo(k){ st.tipo=k; pag=1; pintar(); }
-  function limpiar(){ st.tipo='todos'; st.periodo=PER_DEF; st.desde=''; st.hasta=''; st.opc=new Set(['cert','nocert','exento','noexento','conting','noconting']); st.cols.base=new Set(COLS.base.map(c=>c[0])); st.cols.aportes=new Set(COLS.aportes.map(c=>c[0])); st.opcr=new Set(OPCR); st.cols.retiros=new Set(COLS.retiros.map(c=>c[0])); st.cols.transferencias=new Set(COLS.transferencias.map(c=>c[0])); pag=1; pintar(); }
+  function limpiar(){ orden.col=null; orden.dir=1; st.tipo='todos'; st.periodo=PER_DEF; st.desde=''; st.hasta=''; st.opc=new Set(['cert','nocert','exento','noexento','conting','noconting']); st.cols.base=new Set(COLS.base.map(c=>c[0])); st.cols.aportes=new Set(COLS.aportes.map(c=>c[0])); st.opcr=new Set(OPCR); st.cols.retiros=new Set(COLS.retiros.map(c=>c[0])); st.cols.transferencias=new Set(COLS.transferencias.map(c=>c[0])); pag=1; pintar(); }
   document.querySelectorAll('.mv-tipo').forEach(b=>b.addEventListener('click',()=>elegirTipo(b.dataset.tipo)));
+  document.addEventListener('click',e=>{ const b=e.target.closest('.mv-ord'); if(!b) return; const k=b.dataset.ord; if(orden.col===k) orden.dir=-orden.dir; else { orden.col=k; orden.dir=1; } pag=1; pintar(); });
   // ── Títulos de columna fijos en Movimientos ──
   (function(){
     const fija=document.getElementById('mv-fija'); if(!fija) return;
@@ -4148,7 +4176,8 @@ document.addEventListener('DOMContentLoaded',()=>{
     const wrap=fija.nextElementSibling, tabla=wrap.querySelector('table'), thead=tabla.querySelector('thead');
     const barra=()=>{ const h=document.querySelector('header'); return h&&h.offsetParent?Math.max(0,h.getBoundingClientRect().bottom):0; };
     function copiar(){
-      cth.innerHTML=thead.innerHTML;
+      medir(); // el ancho del recuadro va antes que el contenido, para que la copia ancha no estire la página
+      cth.innerHTML=thead.innerHTML; cth.querySelectorAll('button').forEach(b=>b.tabIndex=-1);
       ct.className=tabla.className+' mv-tabla--fija';
       [...tabla.attributes].filter(a=>a.name.startsWith('data-')).forEach(a=>ct.setAttribute(a.name,a.value));
       ct.style.cssText=tabla.style.cssText;
@@ -5928,14 +5957,20 @@ document.addEventListener('DOMContentLoaded',()=>{
         <span class="mvf-sel mvf-sel--tipo"><select id="mvf-tipo"><option value="todos">Todos</option><option value="aportes">Aportes</option><option value="retiros">Retiros</option><option value="transferencias">Transferencias</option></select><img src="assets/mov/chevron-down.svg" width="16" height="16" alt=""></span>
         <div class="mvf-tags" data-para="mvf-tipo" role="group" aria-label="Tipo de movimiento"><button type="button" class="mv-tipo" data-v="todos" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Todos <span class="mv-cuenta" data-cuenta="todos"></span></button><button type="button" class="mv-tipo" data-v="aportes" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Aportes <span class="mv-cuenta" data-cuenta="aportes"></span></button><button type="button" class="mv-tipo" data-v="retiros" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Retiros <span class="mv-cuenta" data-cuenta="retiros"></span></button><button type="button" class="mv-tipo" data-v="transferencias" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Transferencias <span class="mv-cuenta" data-cuenta="transferencias"></span></button></div>
       </div>
+      <div class="mvf-sec">
+        <label class="mvf-lbl" for="mvf-periodo">Periodo</label>
+        <span class="mvf-sel mvf-sel--sangria"><select id="mvf-periodo"><option value="1">Último mes</option><option value="2">Últimos 2 meses</option><option value="3">Últimos 3 meses</option><option value="6">Últimos 6 meses</option><option value="ytd">Año en curso (YTD)</option><option value="12">Último año (últimos 12 meses)</option><option value="anterior">Año calendario anterior</option><option value="36">Últimos 3 años</option><option value="60" selected>Últimos 5 años</option><option value="custom">Personalizado</option></select><img src="assets/mov/chevron-down.svg" width="16" height="16" alt=""></span>
+        <div class="mvf-per" data-para="mvf-periodo" role="group" aria-label="Periodo"><button type="button" class="mvf-per-op" data-v="1" aria-pressed="false">Último mes</button><button type="button" class="mvf-per-op" data-v="2" aria-pressed="false">Últimos 2 meses</button><button type="button" class="mvf-per-op" data-v="3" aria-pressed="false">Últimos 3 meses</button><button type="button" class="mvf-per-op" data-v="6" aria-pressed="false">Últimos 6 meses</button><button type="button" class="mvf-per-op" data-v="ytd" aria-pressed="false">Año en curso (YTD)</button><button type="button" class="mvf-per-op" data-v="12" aria-pressed="false">Último año (últimos 12 meses)</button><button type="button" class="mvf-per-op" data-v="anterior" aria-pressed="false">Año calendario anterior</button><button type="button" class="mvf-per-op" data-v="36" aria-pressed="false">Últimos 3 años</button><button type="button" class="mvf-per-op" data-v="60" aria-pressed="false">Últimos 5 años</button><button type="button" class="mvf-per-op" data-v="custom" aria-pressed="false">Personalizado</button></div>
+        <div class="mvf-rango" id="mvf-rango" hidden><label>Desde<input type="date" id="mvf-desde" min="2020-01-01" max="2026-11-30" value="2026-01-01"></label><label>Hasta<input type="date" id="mvf-hasta" min="2020-01-01" max="2026-11-30" value="2026-11-30"></label></div>
+      </div>
       <fieldset class="mvf-sec" id="mvf-opc-aportes">
-        <legend class="mvf-lbl">Opciones de aportes</legend>
-        <label class="mvf-cb mvf-todos"><input type="checkbox" data-todos="opc" checked><span>Seleccionar todos</span></label>
-        <div class="mvf-grid">
+        <legend class="mvf-lbl">Tipo de aporte</legend>
+        <div class="mvf-caja mvf-lista-der">
           <label class="mvf-cb"><input type="checkbox" name="opc" value="cert" checked><span>Certificados</span></label><label class="mvf-cb"><input type="checkbox" name="opc" value="nocert" checked><span>Sin certificar</span></label>
           <label class="mvf-cb"><input type="checkbox" name="opc" value="exento" checked><span>Exentos</span></label><label class="mvf-cb"><input type="checkbox" name="opc" value="noexento" checked><span>No exentos</span></label>
           <label class="mvf-cb"><input type="checkbox" name="opc" value="conting" checked><span>Con cuenta contingente</span></label><label class="mvf-cb"><input type="checkbox" name="opc" value="noconting" checked><span>Sin cuenta contingente</span></label>
         </div>
+        <label class="mvf-caja mvf-todo-sw"><span>Seleccionar todo</span><input type="checkbox" role="switch" data-todos="opc" checked></label>
       </fieldset>
       <fieldset class="mvf-sec" id="mvf-opc-retiros" hidden>
         <legend class="mvf-lbl">Opciones de retiros</legend>
@@ -5944,16 +5979,10 @@ document.addEventListener('DOMContentLoaded',()=>{
         <div class="mvf-subgrupo"><p class="mvf-sublbl">Método</p><div class="mvf-grid"><label class="mvf-cb"><input type="checkbox" name="opcr" value="m:cheque" checked><span>Cheque</span></label><label class="mvf-cb"><input type="checkbox" name="opcr" value="m:girado" checked><span>Girado a cuenta</span></label><label class="mvf-cb"><input type="checkbox" name="opcr" value="m:ach" checked><span>Transferencia ACH</span></label></div></div>
         <div class="mvf-subgrupo"><p class="mvf-sublbl">Banco destino</p><div class="mvf-grid"><label class="mvf-cb"><input type="checkbox" name="opcr" value="b:bogota" checked><span>Banco de Bogotá</span></label><label class="mvf-cb"><input type="checkbox" name="opcr" value="b:bancolombia" checked><span>Bancolombia</span></label><label class="mvf-cb"><input type="checkbox" name="opcr" value="b:bbva" checked><span>BBVA</span></label></div></div>
       </fieldset>
-      <div class="mvf-sec">
-        <label class="mvf-lbl" for="mvf-periodo">Periodo</label>
-        <span class="mvf-sel mvf-sel--sangria"><select id="mvf-periodo"><option value="1">Último mes</option><option value="2">Últimos 2 meses</option><option value="3">Últimos 3 meses</option><option value="6">Últimos 6 meses</option><option value="ytd">Año en curso (YTD)</option><option value="12">Último año (últimos 12 meses)</option><option value="anterior">Año calendario anterior</option><option value="36">Últimos 3 años</option><option value="60" selected>Últimos 5 años</option><option value="custom">Personalizado</option></select><img src="assets/mov/chevron-down.svg" width="16" height="16" alt=""></span>
-        <div class="mvf-per" data-para="mvf-periodo" role="group" aria-label="Periodo"><button type="button" class="mvf-per-op" data-v="1" aria-pressed="false">Último mes</button><button type="button" class="mvf-per-op" data-v="2" aria-pressed="false">Últimos 2 meses</button><button type="button" class="mvf-per-op" data-v="3" aria-pressed="false">Últimos 3 meses</button><button type="button" class="mvf-per-op" data-v="6" aria-pressed="false">Últimos 6 meses</button><button type="button" class="mvf-per-op" data-v="ytd" aria-pressed="false">Año en curso (YTD)</button><button type="button" class="mvf-per-op" data-v="12" aria-pressed="false">Último año (últimos 12 meses)</button><button type="button" class="mvf-per-op" data-v="anterior" aria-pressed="false">Año calendario anterior</button><button type="button" class="mvf-per-op" data-v="36" aria-pressed="false">Últimos 3 años</button><button type="button" class="mvf-per-op" data-v="60" aria-pressed="false">Últimos 5 años</button><button type="button" class="mvf-per-op" data-v="custom" aria-pressed="false">Personalizado</button></div>
-        <div class="mvf-rango" id="mvf-rango" hidden><label>Desde<input type="date" id="mvf-desde" min="2020-01-01" max="2026-11-30" value="2026-01-01"></label><label>Hasta<input type="date" id="mvf-hasta" min="2020-01-01" max="2026-11-30" value="2026-11-30"></label></div>
-      </div>
       <fieldset class="mvf-sec" id="mvf-cols-sec">
         <legend class="mvf-lbl">Personalizar columnas</legend>
-        <label class="mvf-cb mvf-todos"><input type="checkbox" data-todos="col" checked><span>Seleccionar todos</span></label>
-        <div class="mvf-lista" id="mvf-cols"></div>
+        <div class="mvf-lista mvf-caja mvf-lista-der" id="mvf-cols"></div>
+        <label class="mvf-caja mvf-todo-sw"><span>Seleccionar todo</span><input type="checkbox" role="switch" data-todos="col" checked></label>
       </fieldset>
     </div>
     <div class="mvf-pie">
