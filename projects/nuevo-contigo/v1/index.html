@@ -506,6 +506,18 @@
   .mv-tabla td.mv-det{padding:0;border:0;background:none}
   .mv-ojo{display:block;padding:0;border:0;background:none;cursor:pointer}
   .mv-tabla td.mv-vacio{padding:16px;color:#666}
+  /* Más de 9 columnas de datos (p. ej. Aportes con Valor bruto y Valor neto): cada columna conserva el ancho que tendría
+     con 9 (las 10 columnas que caben) y las que sobran quedan en el scroll lateral */
+  @media (min-width:601px){
+    .mv-wrap:has(.mv-tabla[data-extra]){overflow-x:auto;overflow-y:hidden;padding-bottom:6px}
+    .mv-tabla[data-extra]{width:calc(65px + (100% - 65px) * var(--mv-n) / 9);min-width:0;margin:0;border-spacing:8px 10px}
+  }
+  /* Títulos de columna fijos: al bajar, una copia del encabezado queda pegada bajo la barra superior y sigue el scroll lateral */
+  .mv-fija{position:sticky;z-index:2;height:0;top:80px}
+  .mv-fija-in{position:absolute;top:0;overflow:hidden;padding:6px 0;background:var(--Background-Grey-Light,#F7F7F7);box-shadow:0 4px 6px -4px rgba(61,75,92,.25);opacity:0;visibility:hidden;transition:opacity .12s}
+  .mv-fija.on .mv-fija-in{opacity:1;visibility:visible}
+  .mv-tabla.mv-tabla--fija{table-layout:fixed;margin:0!important;min-width:0!important}
+  .mv-tabla--fija th{box-sizing:border-box}
   .mv-pags[hidden]{display:none}
   .mv-pags{display:flex;align-items:center;justify-content:center;gap:16px}
   .mv-flecha{display:inline-flex;padding:0;border:0;background:none;cursor:pointer}
@@ -3457,6 +3469,7 @@ document.addEventListener('DOMContentLoaded',()=>{
             <p class="mv-mostrando" aria-live="polite"><span id="mv-mostrando" class="mv-sr"></span><span class="mv-chip" id="mv-chip" hidden><span id="mv-chip-tx"></span><button type="button" id="mv-chip-x" aria-label="Quitar filtro"><img src="assets/mov/circle-xmark.svg" width="16" height="16" alt=""></button></span><button type="button" class="mv-limpiar" id="mv-limpiar" hidden>Limpiar filtros</button></p>
             <label class="mv-pag-sel"><span class="mv-sel-w"><select id="mv-tam" aria-label="Movimientos por página"><option value="todos" selected>Todos</option><option>10</option><option>20</option><option>50</option></select><img src="assets/mov/arrow-up.svg" width="16" height="16" alt="" class="mv-chev"></span></label>
           </div>
+          <div class="mv-fija" id="mv-fija" aria-hidden="true"><div class="mv-fija-in"><table class="mv-tabla mv-tabla--fija"><thead></thead></table></div></div>
           <div class="mv-wrap">
             <table class="mv-tabla">
               <thead id="mv-thead"></thead>
@@ -4071,7 +4084,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     base:[['tipo','Tipo',f=>tipoVisible(f.tipo)],['fecha','Fecha efectiva',f=>f.fecha],['bruto','Valor bruto',f=>pesos(f.bruto)],['neto','Valor neto',f=>pesos(f.neto)]],
     transferencias:[['tipo','Tipo',f=>tipoVisible(f.tipo)],['fecha','Fecha efectiva',f=>f.fecha],['origen','Portafolio origen',f=>f.origen],['destino','Portafolio destino',f=>f.destino],['bruto','Valor bruto',f=>pesos(f.bruto)],['neto','Valor neto',f=>pesos(f.neto)]],
     retiros:[['tipo','Tipo',f=>tipoVisible(f.tipo)],['fecha','Fecha efectiva',f=>f.fecha],['bruto','Valor bruto',f=>pesos(f.bruto)],['neto','Valor neto',f=>pesos(f.neto)],['metodo','Método de pago',f=>METODO[f.metodo]],['dest','Destinatario',f=>f.dest==='titular'?'Titular':'Tercero'],['iddest','ID Destinatario',f=>f.dest==='titular'?'CC ***1111':'CC ***5523'],['cuenta','Cuenta bancaria',f=>f.banco?CUENTA[f.banco]:'—'],['banco','Banco destino',f=>f.banco?BANCO[f.banco]:'—']],
-    aportes:[['tipo','Tipo',f=>tipoVisible(f.tipo)],['fecha','Fecha efectiva',f=>f.fecha],['capital','Saldo capital',f=>pesos(f.capital)],['rend','Saldo rendimientos',f=>pesos(f.rend)],['conting','Cuenta contingente',f=>SINO(f.conting)],['cert','Aporte certificado',f=>SINO(f.cert)],['exento','Aporte exento',f=>SINO(f.exento)],['traslado','Aporte traslado',f=>SINO(f.traslado)],['rentab','Rentabilidad histórica',f=>f.rentab.toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2})+' % E.A.']]
+    aportes:[['tipo','Tipo',f=>tipoVisible(f.tipo)],['fecha','Fecha efectiva',f=>f.fecha],['bruto','Valor bruto',f=>pesos(f.bruto)],['neto','Valor neto',f=>pesos(f.neto)],['capital','Saldo capital',f=>pesos(f.capital)],['rend','Saldo rendimientos',f=>pesos(f.rend)],['conting','Cuenta contingente',f=>SINO(f.conting)],['cert','Aporte certificado',f=>SINO(f.cert)],['exento','Aporte exento',f=>SINO(f.exento)],['traslado','Aporte traslado',f=>SINO(f.traslado)],['rentab','Rentabilidad histórica',f=>f.rentab.toLocaleString('es-CO',{minimumFractionDigits:2,maximumFractionDigits:2})+' % E.A.']]
   };
   const OPCR=['d:titular','d:tercero','m:cheque','m:girado','m:ach','b:bogota','b:bancolombia','b:bbva'];
   const st={tipo:'todos',periodo:'60',desde:'',hasta:'',opc:new Set(['cert','nocert','exento','noexento','conting','noconting']),opcr:new Set(OPCR),cols:{base:new Set(COLS.base.map(c=>c[0])),aportes:new Set(COLS.aportes.map(c=>c[0])),retiros:new Set(COLS.retiros.map(c=>c[0])),transferencias:new Set(COLS.transferencias.map(c=>c[0]))}};
@@ -4103,6 +4116,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   function pintar(){
     const L=lista(), n=porPag(), filas=L.slice((pag-1)*n,pag*n);
     const cols=COLS[grupoCols()].filter(c=>st.cols[grupoCols()].has(c[0]));
+    { const tb=th.closest('table'); tb.dataset.grupo=grupoCols(); if(cols.length>9){ tb.dataset.extra=''; tb.style.setProperty('--mv-n',cols.length); } else { delete tb.dataset.extra; tb.style.removeProperty('--mv-n'); } }
     th.innerHTML='<tr><th scope="col" class="mv-det">Detalles</th>'+cols.map(c=>'<th scope="col">'+c[1]+'</th>').join('')+'</tr>';
     const movil=['tipo','fecha','bruto','neto','capital','rend'];
     tb.innerHTML=filas.length?filas.map(f=>'<tr><td class="mv-det" data-col="det"><button type="button" class="mv-ojo" aria-label="Ver detalle: '+tipoVisible(f.tipo)+' del '+f.fecha+'">'+EYE+'</button></td>'+cols.map(c=>'<td data-col="'+c[0]+'"'+(movil.includes(c[0])?'':' class="mv-solo-esc"')+'>'+c[2](f)+'</td>').join('')+'</tr>').join('')
@@ -4127,6 +4141,45 @@ document.addEventListener('DOMContentLoaded',()=>{
   function elegirTipo(k){ st.tipo=k; pag=1; pintar(); }
   function limpiar(){ st.tipo='todos'; st.periodo=PER_DEF; st.desde=''; st.hasta=''; st.opc=new Set(['cert','nocert','exento','noexento','conting','noconting']); st.cols.base=new Set(COLS.base.map(c=>c[0])); st.cols.aportes=new Set(COLS.aportes.map(c=>c[0])); st.opcr=new Set(OPCR); st.cols.retiros=new Set(COLS.retiros.map(c=>c[0])); st.cols.transferencias=new Set(COLS.transferencias.map(c=>c[0])); pag=1; pintar(); }
   document.querySelectorAll('.mv-tipo').forEach(b=>b.addEventListener('click',()=>elegirTipo(b.dataset.tipo)));
+  // ── Títulos de columna fijos en Movimientos ──
+  (function(){
+    const fija=document.getElementById('mv-fija'); if(!fija) return;
+    const inn=fija.querySelector('.mv-fija-in'), ct=fija.querySelector('table'), cth=ct.querySelector('thead');
+    const wrap=fija.nextElementSibling, tabla=wrap.querySelector('table'), thead=tabla.querySelector('thead');
+    const barra=()=>{ const h=document.querySelector('header'); return h&&h.offsetParent?Math.max(0,h.getBoundingClientRect().bottom):0; };
+    function copiar(){
+      cth.innerHTML=thead.innerHTML;
+      ct.className=tabla.className+' mv-tabla--fija';
+      [...tabla.attributes].filter(a=>a.name.startsWith('data-')).forEach(a=>ct.setAttribute(a.name,a.value));
+      ct.style.cssText=tabla.style.cssText;
+      const cs=getComputedStyle(tabla), h=cs.borderSpacing.split(' ')[0];
+      ct.style.borderSpacing=h+' 0'; ct.style.width=tabla.getBoundingClientRect().width+'px';
+      const orig=thead.querySelectorAll('th'), cop=cth.querySelectorAll('th');
+      orig.forEach((th,i)=>{ const w=th.getBoundingClientRect().width+'px'; cop[i].style.width=w; cop[i].style.minWidth=w; cop[i].style.maxWidth=w; });
+      medir();
+    }
+    function medir(){
+      const fr=fija.getBoundingClientRect(), wr=wrap.getBoundingClientRect(), tr=tabla.getBoundingClientRect();
+      inn.style.left=(wr.left-fr.left)+'px'; inn.style.width=wrap.clientWidth+'px';
+      inn.style.paddingLeft=getComputedStyle(wrap).paddingLeft;
+      ct.style.marginLeft=(tr.left+wrap.scrollLeft-wr.left-parseFloat(getComputedStyle(wrap).paddingLeft))+'px';
+      inn.scrollLeft=wrap.scrollLeft;
+    }
+    function revisar(){
+      if(!tabla.offsetParent){ fija.classList.remove('on'); return; }
+      const top=barra(); fija.style.top=top+'px';
+      const hr=thead.getBoundingClientRect(), tr=tabla.getBoundingClientRect();
+      const on=hr.bottom<top && tr.bottom>top+hr.height+40;
+      if(on && !fija.classList.contains('on')) copiar();
+      fija.classList.toggle('on',on);
+      if(on) medir();
+    }
+    wrap.addEventListener('scroll',()=>{ inn.scrollLeft=wrap.scrollLeft; },{passive:true});
+    window.addEventListener('scroll',revisar,{passive:true,capture:true});
+    window.addEventListener('resize',()=>{ if(fija.classList.contains('on')) copiar(); revisar(); });
+    new MutationObserver(()=>{ if(fija.classList.contains('on')) copiar(); revisar(); }).observe(thead,{childList:true,subtree:true});
+  })();
+
   document.getElementById('mv-chip-x').addEventListener('click',()=>elegirTipo('todos'));
   document.getElementById('mv-limpiar').addEventListener('click',limpiar);
   nums.addEventListener('click',e=>{ const b=e.target.closest('button'); if(b){ pag=Number(b.textContent); pintar(); } });
