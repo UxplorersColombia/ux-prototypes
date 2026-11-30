@@ -720,7 +720,7 @@ legend.field-label { margin-bottom: 12px; }
 .segmented label { cursor: pointer; }
 .segmented input { position: absolute; opacity: 0; pointer-events: none; }
 .segmented span { display: block; padding: 8px 18px; border-radius: var(--radius-pill); font: 600 14px/1 var(--font-body); color: var(--texts-dark); }
-.segmented input:checked + span { background: var(--primary-00); color: var(--texts-white); }
+.segmented input:checked + span { background: linear-gradient(90deg, #00C73D 0%, #8FE000 100%); color: var(--texts-white); font-weight: 700; } /* Botones/Degrade (Figma Portal Clientes 2.0, nodo 49680:64174) */
 .segmented input:focus-visible + span { outline: 2px solid var(--primary-00); outline-offset: 2px; }
 
 .tag--info { background: var(--feedback-info-light); box-shadow: inset 0 0 0 1px var(--feedback-info-dark); }
@@ -952,6 +952,9 @@ input[type="checkbox"]:disabled:checked { background-color: var(--neutral-l06, #
 .table--list tbody th, .table--list tbody td { padding: 12px 10px; text-align: center; }
 .table--list tbody th { text-align: left; }
 .table--list .th { padding: 10px 8px; font-size: 13px; }
+.table--list td.contacto-bloq { color: var(--texts-medium); font-size: 12.5px; white-space: nowrap; }
+.table--list td.contacto-bloq svg { display: inline-block; vertical-align: -2px; margin-right: 4px; }
+.table--list td.contacto-mail { word-break: break-all; }
 .list-more { margin: -4px 0 0; font-size: 12.5px; color: var(--texts-medium); }
 .list-more:empty { display: none; }
 .list-locked { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 8px; background: var(--neutral-l02); }
@@ -2815,7 +2818,7 @@ html.embed .crumbs{padding-top:20px}
     </div>
 
     <footer class="drawer-foot">
-      <button type="button" class="btn-primary">Descargar listado</button>
+      <button type="button" class="btn-primary" id="list-descargar">Descargar listado</button>
       <button type="button" class="btn-outline" data-close-list>Salir</button>
     </footer>
   </aside>
@@ -3019,7 +3022,7 @@ html.embed .crumbs{padding-top:20px}
     // Sin plan no hay FP Asignado: si se viene de esa vista, se entra como director
     const v = a.dataset.empresa === 'sin' && vista() === 'dueno' ? 'director' : vista();
     const tabAct = (tabs.find((x) => x.getAttribute('aria-selected') === 'true') || {}).id || 'tab-resumen';
-    location.href = PAGINAS[a.dataset.empresa] + '?vista=' + v + '&tab=' + tabAct.replace('tab-', '') + (document.documentElement.classList.contains('embed') ? '&embed=1' : '') + '&v=202611301';
+    location.href = PAGINAS[a.dataset.empresa] + '?vista=' + v + '&tab=' + tabAct.replace('tab-', '') + (document.documentElement.classList.contains('embed') ? '&embed=1' : '') + '&v=202611302';
   }));
   // Vista pedida al llegar desde la otra página
   const pedida = new URLSearchParams(location.search).get('vista');
@@ -3537,6 +3540,41 @@ html.embed .crumbs{padding-top:20px}
   let listaActual = null;
   let listOpener = null;
 
+  // ── Contacto en el listado de clientes: celular y correo solo para el asesor del cliente ──
+  // Datos ficticios generados a partir del nombre. Clientes de otras agencias u otros asesores: dato bloqueado.
+  const CONTACTO_BLOQ = '__bloq__';
+  const sinTildes = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  function contactoDe(nombre) {
+    const p = sinTildes(nombre).split(' ');
+    let h = 0; for (const ch of nombre) h = (h * 31 + ch.charCodeAt(0)) % 9999991;
+    const n = String(1000000 + (h % 8999999)).slice(-7);
+    return ['3' + String(10 + (h % 40)) + ' ' + n.slice(0, 3) + ' ' + n.slice(3), p[0] + '.' + p[p.length > 2 ? p.length - 2 : p.length - 1] + '@ejemplo.com'];
+  }
+  // ¿Puede ver el contacto? El director, los clientes de su agencia (FP Asignado y Agencia Norte), no los de otras agencias.
+  // El FP Asignado (vista dueño) y el asesor (vista fp), solo sus propios clientes.
+  const esSuAsesor = (f) => vista() === 'director' ? f[0] === 'dueno' || f[0] === 'agencia' : f[0] === 'dueno';
+  function conContacto(L) {
+    const i = 1; // a la derecha del nombre
+    return { ...L,
+      cols: [...L.cols.slice(0, i), 'Celular', 'Correo electrónico', ...L.cols.slice(i)],
+      filas: L.filas.map((f) => { const c = esSuAsesor(f) ? contactoDe(f[1]) : [CONTACTO_BLOQ, CONTACTO_BLOQ]; return [...f.slice(0, i + 1), ...c, ...f.slice(i + 1)]; }) };
+  }
+  const CANDADO = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
+
+  // "Descargar listado": archivo para Excel (CSV con separador ; y UTF-8) con las mismas columnas y la misma regla de contacto
+  function descargarLista() {
+    if (!listaActual) return;
+    const filtro = listOverlay.querySelector('input[name="list-filter"]:checked').value;
+    const filas = listaActual.filas.filter((f) => filtro === 'todos' || f[0] === filtro);
+    const q = (v) => '"' + String(v === CONTACTO_BLOQ ? 'Solo visible para su asesor' : v).replace(/"/g, '""') + '"';
+    const csv = [listaActual.cols.map(q).join(';'), ...filas.map((f) => f.slice(1).map(q).join(';'))].join('\r\n');
+    const url = URL.createObjectURL(new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = (document.getElementById('list-title').textContent.replace(/\s*\(\d+\)$/, '') || 'listado').toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, '-') + '.csv';
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function pintarFilas() {
     const filtro = listOverlay.querySelector('input[name="list-filter"]:checked').value;
     const filas = listaActual.filas.filter((f) => filtro === 'todos' || f[0] === filtro);
@@ -3551,7 +3589,8 @@ html.embed .crumbs{padding-top:20px}
           cell.innerHTML = '<span class="who"><i class="sw sw--' + f[0] + '"></i><a class="client-link" href="#"></a></span>';
           cell.querySelector('.client-link').textContent = v;
         } else {
-          cell.textContent = v;
+          if (v === CONTACTO_BLOQ) { cell.className = 'contacto-bloq'; cell.innerHTML = CANDADO + '<span>Solo su asesor</span>'; }
+          else { cell.textContent = v; if (/@/.test(v)) cell.className = 'contacto-mail'; }
           if (i === f.length - 2) cell.className = 'c num';
         }
         tr.append(cell);
@@ -3574,6 +3613,7 @@ html.embed .crumbs{padding-top:20px}
         filas: listaActual.filas.filter((f) => f[0] === 'dueno').map((f) => f.filter((c, k) => k !== i + 1)) };
     }
     if (verTodo) listaActual = { ...listaActual, totalVisible: listaActual.total };
+    if (['clientes', 'monoproducto', 'perdidos'].includes(clave)) listaActual = conContacto(listaActual);
     listOpener = opener;
     const L = listaActual;
     const esDueno = vista() === 'dueno' || vista() === 'fp';
@@ -3633,6 +3673,7 @@ html.embed .crumbs{padding-top:20px}
     }
   });
   document.querySelectorAll('[data-lista]').forEach((b) => b.addEventListener('click', () => abrirLista(b.dataset.lista, b)));
+  document.getElementById('list-descargar').addEventListener('click', descargarLista);
 
   // ── Plan corporativo: selector por tipo de plan ──
   // Bonificaciones son los datos del prototipo de Lovable; Ahorro Mutuo y Beneficios Flexibles son de ejemplo.
