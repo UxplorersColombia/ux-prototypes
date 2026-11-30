@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de sesión con clientes</title>
+<meta name="description" content="Guía de 45 minutos para que el Financial Planner y Negocio hagan 8 preguntas a un cliente Wealth sobre Skandia Generaciones, sin que UX esté en la sala.">
+<link rel="stylesheet" href="https://skcoblobresources.blob.core.windows.net/digital-assets/icons/typography-blob/v1/sk-fonts.css">
+<link rel="stylesheet" href="https://skcoblobresources.blob.core.windows.net/digital-assets/icons/typography-blob/v1/sk-typography.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/primeicons@7/primeicons.css">
+<script src="https://skcostgblobresources.blob.core.windows.net/skco-lib-components/sk-components-elements.js"></script>
+<style>
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: brand (sistema de diseño Skandia, tokens del bundle sk-components) · copy: verbatim
+ * paper: oklch(100% 0 0) · ink: oklch(24% 0 0) · accent: oklch(72% 0.22 148) · display: Montserrat · body: Open Sans
+ * nav: a dark title band with the session figures, five tabs by moment on a translucent bar, and a vertical time rail while the session runs · signature: the session line, one bar whose widths are the minutes of each part, repeated as the rail that follows the scroll · states: tab, open and closed question card, ticked checklist, pressed, stuck bar, print
+ * axes: light/geometric-sans/chromatic-green · posture: a guide read live next to a call; black is what you say aloud, white is what you do and listen for · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: P, the content is a long procedure, so the page leans on type scale and the two-ground system (black to say, white to do) instead of ornament */
+/* Hallmark · answered F1 · las comillas rectas están en el nombre de archivo y en ejemplos de frases literales del prototipo */
+/* Hallmark · answered F2 · los tres puntos están en frases literales que se leen en voz alta o que citan al cliente */
+/* Hallmark · waive 26b · each control has hover, focus-visible and active; no control is ever disabled (the tabs, the question cards and the print button are always available), so a :disabled state would be dead code · the page has no form fields, only tabs, details and one button */
+
+:root {
+  /* Espaciado (1:1 con --size-* de UX) */
+  --sk-space-zero: 0; --sk-space-xxs: 4px; --sk-space-xs: 8px; --sk-space-s: 12px; --sk-space-m: 16px;
+  --sk-space-l: 24px; --sk-space-xl: 32px; --sk-space-2xl: 40px; --sk-space-3xl: 48px;
+  --sk-space-4xl: 56px; --sk-space-5xl: 64px;
+  --sk-grid-mobile-margin: 16px; --sk-grid-tablet-margin: 32px;
+  --sk-shadow-surface: 0 0 2px 0 rgba(61, 75, 92, 0.15);
+  --sk-shadow-raised: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --sk-font-title: 'Montserrat', sans-serif;
+  --sk-font-body: 'Open Sans', system-ui, sans-serif;
+  --sk-font-weight-regular: 400; --sk-font-weight-medium: 500; --sk-font-weight-bold: 700;
+  --sk-font-icons: 'primeicons';
+  --bordes-s: 4px; --bordes-m: 16px;
+  --background-warning-light: #fff3e0; --background-info-light: #ebf4ff; --background-error-light: #fff5f4;
+  --background-secundaria: #f7f7f7; --background-black: #232323;
+  /* Los colores del sistema: el bundle los vuelve a aplicar al arrancar; aquí van para que la guía se lea sin red */
+  --sk-color-primary: #00c73d; --sk-color-primary-active: #009a2f; --sk-color-accent: #16d727; --sk-color-surface: #ffffff;
+  --sk-color-text: #404040; --sk-color-text-muted: #666666; --sk-color-text-inverse: #ffffff;
+  --sk-color-border: #dddddd; --sk-color-success: #00a34e; --sk-color-error: #e03430;
+  --sk-color-success-light: #ecfdf3; --sk-color-success-medium: #87f491;
+  /* Escala tipográfica (razón 1,2) en rem, para que siga el tamaño de texto del usuario */
+  --t-s: 0.875rem; --t-m: 1rem; --t-l: 1.1875rem; --t-xl: 1.4375rem; --t-2xl: 1.75rem; --t-3xl: 2.125rem; --t-4xl: 2.75rem;
+  /* Sobre fondo negro: el blanco con peso, no un gris plano */
+  --tinta-suave: color-mix(in srgb, var(--sk-color-text-inverse) 74%, transparent);
+  --tinta-tenue: color-mix(in srgb, var(--sk-color-text-inverse) 16%, transparent);
+  /* Movimiento: un resorte críticamente amortiguado (sin rebote), porque nada de aquí viene de un gesto con inercia */
+  --resorte: linear(0, 0.09 6.25%, 0.264 12.5%, 0.442 18.75%, 0.594 25%, 0.713 31.25%, 0.801 37.5%, 0.908 50%, 0.96 62.5%, 0.983 75%, 1);
+  --dur-micro: 100ms; --dur-corta: 240ms; --dur-media: 420ms;
+}
+
+/* Ancho completo de los componentes que lo piden (capa de la skill sk-elements-html) */
+:root :is(sk-button, sk-alert):not([data-ancho="auto"]) { width: 100%; max-width: none; min-width: 0; box-sizing: border-box; display: block; }
+:root sk-button:not([data-ancho="auto"])[label] .p-button { width: 100%; justify-content: center; }
+
+html, body { overflow-x: clip; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--sk-color-surface); color: var(--sk-color-text); }
+.solo-lectores { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ───────── Encabezado oscuro: qué es la sesión, en cifras ───────── */
+.top { background: var(--background-black); color: var(--sk-color-text-inverse); }
+.top__in { box-sizing: border-box; max-width: 1180px; margin-inline: auto; padding: var(--sk-space-l) var(--sk-grid-mobile-margin) var(--sk-space-xl);
+  display: grid; gap: var(--sk-space-l); grid-template-columns: minmax(0, 1fr) auto; align-items: start; }
+.top__logo { grid-column: 1; }
+.top__acciones { grid-column: 2; grid-row: 1; }
+.top__titulo { grid-column: 1 / -1; max-width: 50rem; }
+.top__titulo h1 { margin: 0; font-size: clamp(var(--t-2xl), 5vw, var(--t-4xl)); line-height: 1.08; letter-spacing: -0.025em; color: var(--sk-color-text-inverse); text-wrap: balance; }
+.top__titulo p { margin: var(--sk-space-s) 0 0; font-size: var(--t-l); line-height: 1.5; color: var(--tinta-suave); max-width: 40rem; }
+.cifras { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sk-space-m); margin: 0; padding: var(--sk-space-l) 0 0; list-style: none; border-top: 1px solid var(--tinta-tenue); }
+.cifras li { display: grid; gap: var(--sk-space-xxs); margin: 0; }
+.cifras strong { font: 700 var(--t-3xl)/1 var(--sk-font-title); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; color: var(--sk-color-accent); }
+.cifras span { font-size: var(--t-s); line-height: 1.3; color: var(--tinta-suave); }
+@media (min-width: 768px) { .top__in { padding-inline: var(--sk-grid-tablet-margin); } .cifras strong { font-size: var(--t-4xl); } }
+@media (min-width: 1024px) { .top__in { padding: var(--sk-space-xl) var(--sk-space-3xl) var(--sk-space-2xl); } }
+@media (max-width: 559.98px) { .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: var(--sk-space-l); } }
+
+/* ───────── Barra de momentos: material translúcido que flota sobre el contenido ───────── */
+.centinela { height: 1px; margin-bottom: -1px; }
+.barra { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--sk-color-surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); }
+.barra::after { content: ''; position: absolute; inset: 100% 0 auto; height: 14px; pointer-events: none; opacity: 0;
+  background: linear-gradient(var(--background-secundaria), transparent); transition: opacity var(--dur-corta) ease; }
+.barra.pegada::after { opacity: 1; }
+.barra__in { box-sizing: border-box; max-width: 1180px; margin-inline: auto; padding-inline: var(--sk-grid-mobile-margin); }
+@media (min-width: 768px) { .barra__in { padding-inline: var(--sk-grid-tablet-margin); } }
+@media (min-width: 1024px) { .barra__in { padding-inline: var(--sk-space-3xl); } }
+.barra [role="tablist"] { position: relative; display: flex; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--sk-color-border); }
+.barra [role="tab"] { flex: 1 1 0; min-width: max-content; justify-content: center; display: flex; align-items: center; gap: var(--sk-space-xs); padding: var(--sk-space-s) var(--sk-space-m); min-height: 48px; border: 0; background: transparent;
+  color: var(--sk-color-text-muted); font: 600 var(--t-s)/1.4 var(--sk-font-body); white-space: nowrap; cursor: pointer;
+  transition: color var(--dur-corta) ease, transform var(--dur-micro) ease-out; }
+.barra [role="tab"]:hover { color: var(--sk-color-text); }
+.barra [role="tab"][aria-selected="true"] { color: var(--sk-color-text); font-weight: 700; }
+.barra [role="tab"]:active { transform: scale(0.96); }
+.barra [role="tab"]:focus-visible { outline: 2px solid var(--sk-color-primary-active); outline-offset: -2px; }
+.barra [role="tab"] .pi { font-size: var(--t-m); }
+.barra .barra__marca { position: absolute; bottom: 0; left: 0; width: 100px; height: 3px; background: var(--sk-color-primary);
+  transform-origin: left center; transition: transform var(--dur-media) var(--resorte); }
+
+/* ───────── Página ───────── */
+.page { box-sizing: border-box; max-width: 1180px; margin-inline: auto; padding: var(--sk-space-l) var(--sk-grid-mobile-margin) var(--sk-space-5xl); }
+@media (min-width: 768px) { .page { padding-inline: var(--sk-grid-tablet-margin); } }
+@media (min-width: 1024px) { .page { padding-inline: var(--sk-space-3xl); } }
+.regla-grabacion { margin-bottom: var(--sk-space-xl); }
+[role="tabpanel"] { animation: entra var(--dur-media) var(--resorte) both; }
+[role="tabpanel"][hidden] { animation: none; }
+@keyframes entra { from { opacity: 0; transform: translateX(calc(var(--dir, 0) * 20px)); } to { opacity: 1; transform: none; } }
+
+/* ───────── Texto: una jerarquía de verdad ───────── */
+.page h2 { margin: 0 0 var(--sk-space-l); font-size: var(--t-3xl); line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.page h3 { margin: 0; font-size: var(--t-xl); line-height: 1.25; letter-spacing: -0.01em; text-wrap: balance; }
+.page h4 { margin: 0 0 var(--sk-space-s); font-size: var(--t-m); line-height: 1.3; }
+.page p { margin: 0 0 var(--sk-space-s); max-width: 66ch; }
+.page .lead { font-size: var(--t-l); line-height: 1.55; }
+.page ul, .page ol { margin: 0 0 var(--sk-space-m); padding-left: var(--sk-space-l); max-width: 66ch; }
+.page li { margin-bottom: var(--sk-space-xs); }
+.page a { color: var(--sk-color-text); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--sk-color-primary); text-decoration-thickness: 2px; }
+.page a:hover { background: var(--sk-color-success-light); }
+.page a:active { background: var(--sk-color-success-medium); }
+.page a:focus-visible, .page summary:focus-visible { outline: 2px solid var(--sk-color-primary-active); outline-offset: 2px; }
+.page code { font-family: var(--sk-font-body); font-weight: 700; background: var(--background-secundaria); padding: 0 var(--sk-space-xxs); border-radius: var(--bordes-s); }
+.pasos { list-style: decimal; }
+.pasos--grandes { list-style: none; padding: 0; counter-reset: paso; display: grid; gap: var(--sk-space-m); max-width: 52rem; }
+.pasos--grandes > li { counter-increment: paso; position: relative; min-height: 2.75rem; padding: 0.3125rem 0 0 3.75rem; margin: 0; font-size: var(--t-l); line-height: 1.5; }
+.pasos--grandes > li::before { content: counter(paso); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%;
+  background: var(--background-black); color: var(--sk-color-accent); font: 700 var(--t-l)/1 var(--sk-font-title); }
+.atajos { color: var(--sk-color-text-muted); }
+.clave { font-size: var(--t-s); color: var(--sk-color-text-muted); }
+.clave span { display: inline-block; padding: 0 var(--sk-space-xs); border-radius: var(--bordes-s); font-weight: 700; }
+.clave__negro { background: var(--background-black); color: var(--sk-color-text-inverse); }
+.clave__blanco { box-shadow: inset 0 0 0 1px var(--sk-color-border); color: var(--sk-color-text); }
+
+/* Sección: título a la izquierda y contenido a la derecha */
+.sec { padding: var(--sk-space-xl) 0; border-top: 1px solid var(--sk-color-border); }
+.sec > h3 { margin-bottom: var(--sk-space-m); }
+.sec__c { min-width: 0; }
+.sec__c > :last-child { margin-bottom: 0; }
+@media (min-width: 1024px) {
+  .sec { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: var(--sk-space-l) var(--sk-space-2xl); }
+  .sec > h3 { position: sticky; top: 76px; align-self: start; margin-bottom: 0; }
+  .sec--ancha { display: block; }
+  .sec--ancha > h3 { position: static; margin-bottom: var(--sk-space-m); }
+}
+
+/* ───────── La línea de la sesión: el ancho de cada parte es su duración ───────── */
+.linea-marco { margin: var(--sk-space-xs) 0 var(--sk-space-xs); }
+.linea__eje { position: relative; height: 20px; margin-bottom: var(--sk-space-xs); font: 500 var(--t-s)/20px var(--sk-font-body); color: var(--sk-color-text-muted); font-variant-numeric: tabular-nums; }
+.linea__eje span { position: absolute; left: calc(var(--t) / 45 * 100%); }
+.linea__eje .linea__fin { left: auto; right: 0; }
+.page ol.linea { display: flex; gap: var(--sk-space-xxs); list-style: none; margin: 0; padding: 0; max-width: none; }
+.page .linea li { flex: var(--min) 1 0; min-width: 3.5rem; margin: 0; }
+.page .linea a { display: flex; flex-direction: column; justify-content: space-between; gap: var(--sk-space-s); box-sizing: border-box; height: 100%; min-height: 104px;
+  padding: var(--sk-space-s) var(--sk-space-xs) var(--sk-space-xs); border-radius: var(--bordes-s); text-decoration: none; color: var(--sk-color-text);
+  background: var(--background-secundaria); transition: transform var(--dur-micro) ease-out; }
+.page .linea a:hover { outline: 2px solid var(--sk-color-text); outline-offset: -2px; background: var(--background-secundaria); }
+.page .linea a:active { transform: scale(0.97); }
+.linea li[data-t="pregunta"] a { background: var(--background-black); color: var(--sk-color-text-inverse); }
+.page .linea li[data-t="pregunta"] a:hover { background: var(--background-black); outline-color: var(--sk-color-accent); }
+.linea li[data-t="demo"] a { background: var(--background-info-light); }
+.page .linea li[data-t="demo"] a:hover { background: var(--background-info-light); }
+.linea__n { font: 700 var(--t-s)/1.2 var(--sk-font-body); overflow-wrap: anywhere; }
+.linea__m { font: 600 0.8125rem/1 var(--sk-font-body); white-space: nowrap; }
+.linea__m strong { font: 700 var(--t-2xl)/1 var(--sk-font-title); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-right: 2px; }
+.linea li[data-t="pregunta"] .linea__m strong { color: var(--sk-color-accent); }
+.linea__leyenda { display: flex; flex-wrap: wrap; gap: var(--sk-space-m); margin: var(--sk-space-s) 0 var(--sk-space-m); font: 500 var(--t-s)/1.4 var(--sk-font-body); color: var(--sk-color-text-muted); max-width: none; }
+.linea__leyenda span::before { content: ''; display: inline-block; width: 14px; height: 14px; margin-right: var(--sk-space-xs); border-radius: var(--bordes-s); vertical-align: -2px;
+  background: var(--background-secundaria); box-shadow: inset 0 0 0 1px var(--sk-color-border); }
+.linea__leyenda [data-t="pregunta"]::before { background: var(--background-black); box-shadow: none; }
+.linea__leyenda [data-t="demo"]::before { background: var(--background-info-light); }
+@media (max-width: 767.98px) {
+  .linea__eje { display: none; }
+  .page ol.linea { flex-direction: column; }
+  .page .linea li { flex: none; min-width: 0; }
+  .page .linea a { flex-direction: row; align-items: center; min-height: 48px; padding: var(--sk-space-xs) var(--sk-space-m); }
+  .linea__m strong { font-size: var(--t-l); }
+}
+
+/* ───────── Portada de «En una hoja» ───────── */
+.portada { display: grid; gap: var(--sk-space-l); margin-bottom: var(--sk-space-l); }
+@media (min-width: 1024px) { .portada { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--sk-space-2xl); align-items: start; } }
+.portada__texto .lead:first-child { font-size: var(--t-xl); line-height: 1.4; font-weight: 600; letter-spacing: -0.01em; }
+.imperdibles { padding: var(--sk-space-l); border-radius: var(--bordes-m); background: var(--background-black); color: var(--sk-color-text-inverse); }
+.imperdibles h3 { color: var(--sk-color-text-inverse); margin-bottom: var(--sk-space-m); }
+.imperdibles p { color: var(--tinta-suave); margin-bottom: 0; }
+.imperdibles a { color: var(--sk-color-text-inverse); text-decoration-color: var(--sk-color-accent); }
+.page .imperdibles a:hover { background: var(--tinta-tenue); }
+.page ul.imperdibles__p { display: flex; gap: var(--sk-space-s); flex-wrap: wrap; list-style: none; padding: 0; margin: 0 0 var(--sk-space-m); }
+.imperdibles__p li { margin: 0; padding: var(--sk-space-xs) var(--sk-space-m); border-radius: var(--bordes-s); background: var(--tinta-tenue); font: 700 var(--t-xl)/1 var(--sk-font-title); color: var(--sk-color-accent); letter-spacing: -0.02em; }
+.page ol.reglas5 { list-style: none; padding: 0; margin: 0 0 var(--sk-space-l); max-width: none; display: grid; gap: 0; }
+.reglas5 li { margin: 0; border-bottom: 1px solid var(--sk-color-border); }
+.page .reglas5 a { display: grid; grid-template-columns: 4rem minmax(0, 1fr); align-items: baseline; gap: var(--sk-space-m); padding: var(--sk-space-m) 0; text-decoration: none; transition: transform var(--dur-micro) ease-out; }
+.page .reglas5 a:hover { background: none; }
+.page .reglas5 a:hover .reglas5__t { text-decoration: underline; text-decoration-color: var(--sk-color-primary); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.page .reglas5 a:active { transform: scale(0.99); background: none; }
+.reglas5__n { font: 700 var(--t-3xl)/1 var(--sk-font-title); letter-spacing: -0.03em; color: var(--sk-color-border); font-variant-numeric: tabular-nums; }
+.reglas5__t { font: 700 var(--t-xl)/1.25 var(--sk-font-title); letter-spacing: -0.01em; }
+
+/* ───────── Tablas: filetes, no cajas ───────── */
+.tabla-marco { max-width: 100%; margin: 0 0 var(--sk-space-m); overflow-x: auto; }
+.tabla { width: 100%; border-collapse: collapse; font: 500 var(--t-s)/1.55 var(--sk-font-body); }
+.tabla th { text-align: left; padding: var(--sk-space-s) var(--sk-space-m) var(--sk-space-s) 0; font-weight: 700; color: var(--sk-color-text-muted); border-bottom: 2px solid var(--sk-color-text); }
+.tabla td { padding: var(--sk-space-s) var(--sk-space-m) var(--sk-space-s) 0; border-bottom: 1px solid var(--sk-color-border); vertical-align: top; }
+.tabla td:first-child { font-weight: 600; }
+.tabla td ul, .tabla td ol { margin: 0; padding-left: var(--sk-space-m); }
+.tabla--agenda td:first-child { font: 700 var(--t-m)/1.4 var(--sk-font-title); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabla--roles td:first-child { color: var(--sk-color-text); }
+.puente td:nth-child(2) { font-weight: 700; color: var(--sk-color-text); }
+.chip { display: inline-block; margin: 0 var(--sk-space-xs) var(--sk-space-xs) 0; padding: 2px var(--sk-space-s); border-radius: var(--bordes-s); background: var(--background-black); color: var(--sk-color-accent); font: 700 var(--t-s)/1.5 var(--sk-font-title); }
+@media (max-width: 767.98px) {
+  .tabla--pila thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .tabla--pila, .tabla--pila tbody, .tabla--pila tr, .tabla--pila td { display: block; }
+  .tabla--pila tr { padding: var(--sk-space-s) 0; border-bottom: 1px solid var(--sk-color-border); }
+  .tabla--pila td { border-bottom: 0; padding: var(--sk-space-xxs) 0; }
+  .tabla--pila td:not(:empty)::before { content: attr(data-l); display: block; font-weight: 700; color: var(--sk-color-text-muted); font-size: 0.8125rem; line-height: 1.3; }
+  .tabla--pila td:first-child::before { display: none; }
+}
+
+/* ───────── Lo que se dice en voz alta: fondo negro ───────── */
+.decir { margin: 0 0 var(--sk-space-m); padding: var(--sk-space-l) var(--sk-space-xl); border-radius: var(--bordes-m); background: var(--background-black); color: var(--sk-color-text-inverse); max-width: 52rem; }
+.decir p { margin: 0 0 var(--sk-space-s); font-size: var(--t-l); line-height: 1.55; }
+.decir p:last-child { margin-bottom: 0; }
+.page .decir .decir__q { display: flex; align-items: center; gap: var(--sk-space-s); font: 700 var(--t-s)/1.3 var(--sk-font-body); color: var(--tinta-suave); }
+.page .decir .decir__q::before { content: '\201C'; font: 700 var(--t-3xl)/0.6 var(--sk-font-title); color: var(--sk-color-accent); height: 0.55em; }
+.decir strong { color: var(--sk-color-accent); }
+
+/* ───────── Globos de conversación: así sí y así no ───────── */
+.page ul.pares { list-style: none; padding: 0; margin: var(--sk-space-m) 0; max-width: 56rem; display: grid; gap: var(--sk-space-l); }
+.par { margin: 0; display: grid; gap: var(--sk-space-s); }
+@media (min-width: 768px) { .par { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sk-space-m); align-items: start; } }
+.page .par p { max-width: none; margin: 0; padding: var(--sk-space-s) var(--sk-space-m); font-size: var(--t-m); line-height: 1.5; }
+.par__si { border: 1px solid var(--sk-color-success-medium); background: var(--sk-color-success-light); border-radius: 20px 20px 20px var(--bordes-s); }
+.par__no { border: 1px solid var(--sk-color-error); background: var(--background-error-light); border-radius: 20px 20px var(--bordes-s) 20px; }
+.par__r { display: flex; align-items: center; gap: var(--sk-space-xs); margin-bottom: var(--sk-space-xxs); font: 700 var(--t-s)/1.3 var(--sk-font-body); }
+.par__r { color: var(--sk-color-text); }
+.par__si .par__r i { color: var(--sk-color-primary-active); }
+.par__no .par__r i { color: var(--sk-color-error); }
+
+/* Reglas para preguntar: un número grande y la regla */
+.regla { display: grid; gap: var(--sk-space-s); padding: var(--sk-space-xl) 0; border-top: 1px solid var(--sk-color-border); }
+@media (min-width: 768px) { .regla { grid-template-columns: 7rem minmax(0, 1fr); gap: var(--sk-space-l); } }
+.regla__n { font: 700 5rem/0.9 var(--sk-font-title); letter-spacing: -0.05em; color: var(--sk-color-border); font-variant-numeric: tabular-nums; }
+.regla__c h3 { font-size: var(--t-2xl); line-height: 1.15; letter-spacing: -0.02em; margin-bottom: var(--sk-space-s); }
+.regla__c > ul { max-width: 56rem; }
+
+/* ───────── Avisos propios ───────── */
+.nota { margin: 0 0 var(--sk-space-m); padding: var(--sk-space-m) var(--sk-space-l); border-radius: var(--bordes-m); max-width: 52rem; }
+.nota > :last-child { margin-bottom: 0; }
+.nota--info { background: var(--background-info-light); }
+.nota--ojo { background: var(--background-warning-light); }
+.nota--evita { background: var(--background-error-light); }
+.nota__t { font-weight: 700; display: flex; align-items: center; gap: var(--sk-space-xs); }
+
+/* ───────── Listas de comprobación ───────── */
+.columnas { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--sk-space-m); margin-bottom: var(--sk-space-m); }
+.caja { padding: var(--sk-space-l) var(--sk-space-l) var(--sk-space-m); border-radius: var(--bordes-m); background: var(--background-secundaria); }
+.checks { display: grid; gap: var(--sk-space-m); }
+
+/* ───────── Durante: el riel del tiempo y los bloques de la sesión ───────── */
+.durante { display: block; }
+.riel { display: none; }
+@media (min-width: 1100px) {
+  .durante { display: grid; grid-template-columns: 11.5rem minmax(0, 1fr); gap: var(--sk-space-2xl); align-items: start; }
+  .riel { display: block; position: sticky; top: 76px; align-self: start; padding-top: var(--sk-space-xs); }
+  .durante__movil .linea-marco, .durante__movil .linea__leyenda { display: none; }
+  .durante__movil .atajos { display: none; }
+}
+.riel__t0 { margin: 0 0 var(--sk-space-s); font: 700 var(--t-s)/1.3 var(--sk-font-body); color: var(--sk-color-text-muted); }
+.page .riel ol { list-style: none; margin: 0; padding: 0; position: relative; max-width: none; border-left: 2px solid var(--sk-color-border); }
+.riel li { margin: 0; }
+.page .riel a { position: relative; display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: var(--sk-space-xs); align-items: baseline; padding: var(--sk-space-xs) var(--sk-space-s);
+  text-decoration: none; color: var(--sk-color-text-muted); font: 600 var(--t-s)/1.35 var(--sk-font-body); transition: color var(--dur-corta) ease, transform var(--dur-micro) ease-out; }
+.page .riel a:hover { background: none; color: var(--sk-color-text); }
+.page .riel a:active { transform: scale(0.97); background: none; }
+.riel__t { font-variant-numeric: tabular-nums; }
+.page .riel a[aria-current="true"] { color: var(--sk-color-text); font-weight: 700; }
+.riel a[aria-current="true"]::before { content: ''; position: absolute; left: -2px; top: 0; bottom: 0; width: 2px; background: var(--sk-color-primary); }
+.riel .riel__aparte { margin-top: var(--sk-space-m); }
+.riel .riel__aparte a, .riel li:last-child a { grid-template-columns: minmax(0, 1fr); }
+.durante__cuerpo { min-width: 0; max-width: 52rem; }
+.bloque { padding: var(--sk-space-xl) 0; border-top: 1px solid var(--sk-color-border); }
+.bloque > h3 { margin-bottom: var(--sk-space-m); font-size: var(--t-2xl); line-height: 1.15; letter-spacing: -0.02em; }
+.durante__cuerpo > h2 { margin-bottom: var(--sk-space-m); }
+
+/* Pasos de una demostración: qué haces y qué ves */
+.page ol.escena { list-style: none; padding: 0; margin: var(--sk-space-m) 0; max-width: none; display: grid; }
+.escena > li { margin: 0; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: var(--sk-space-xs) var(--sk-space-m); padding: var(--sk-space-m) 0; border-bottom: 1px solid var(--sk-color-border); font-size: var(--t-s); line-height: 1.55; }
+.escena__cab { display: none !important; }
+.escena__n { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--background-secundaria); font: 700 var(--t-s)/1 var(--sk-font-title); box-shadow: inset 0 0 0 1px var(--sk-color-border); }
+.escena__haz, .escena__ves { grid-column: 2; }
+.escena__haz { font-size: var(--t-m); font-weight: 600; color: var(--sk-color-text); }
+.escena__haz::before, .escena__ves::before { content: attr(data-l); display: block; font: 700 0.8125rem/1.3 var(--sk-font-body); color: var(--sk-color-text-muted); }
+.escena__ves { color: var(--sk-color-text-muted); }
+.escena__t { grid-column: 2; font: 700 var(--t-s)/1.3 var(--sk-font-title); font-variant-numeric: tabular-nums; }
+.escena__t::before { content: attr(data-l) ' '; font: 600 0.8125rem/1.3 var(--sk-font-body); color: var(--sk-color-text-muted); }
+.escena__paso--calla .escena__n { background: var(--background-black); color: var(--sk-color-accent); box-shadow: none; }
+@media (min-width: 768px) {
+  .escena > li { grid-template-columns: 2.25rem minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+  .escena--tiempos > li { grid-template-columns: 2.25rem minmax(0, 1.15fr) minmax(0, 1fr) 4rem; }
+  .escena__haz { grid-column: 2; } .escena__ves { grid-column: 3; } .escena__t { grid-column: 4; text-align: right; font-size: var(--t-m); }
+  .escena__t::before { display: none; }
+  .escena__haz::before, .escena__ves::before { display: none; }
+  .escena__cab { display: grid !important; border-bottom: 2px solid var(--sk-color-text) !important; padding: var(--sk-space-xs) 0 !important; font: 700 0.8125rem/1.3 var(--sk-font-body); color: var(--sk-color-text-muted); }
+  .escena__cab span:nth-child(2) { grid-column: 2; } .escena__cab span:nth-child(3) { grid-column: 3; } .escena__cab span:nth-child(4) { grid-column: 4; text-align: right; }
+}
+
+/* ───────── Tarjetas de pregunta: arriba lo que se lee, abajo lo que se escucha ───────── */
+.preguntas { display: grid; gap: var(--sk-space-m); margin: var(--sk-space-l) 0; }
+.q { border-radius: var(--bordes-m); }
+.q > summary { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; gap: var(--sk-space-m); align-items: start; padding: var(--sk-space-l);
+  list-style: none; cursor: pointer; background: var(--background-black); color: var(--sk-color-text-inverse); border-radius: var(--bordes-m);
+  transition: transform var(--dur-micro) ease-out, border-radius var(--dur-corta) ease; }
+.q > summary::-webkit-details-marker { display: none; }
+.q > summary::after { content: '\e902'; font-family: var(--sk-font-icons); font-size: var(--t-m); line-height: 2.2rem; color: var(--tinta-suave);
+  transition: transform var(--dur-media) var(--resorte); }
+.q > summary:hover .q__texto { text-decoration: underline; text-decoration-color: var(--sk-color-accent); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.q > summary:active { transform: scale(0.992); }
+.q[open] > summary { border-radius: var(--bordes-m) var(--bordes-m) 0 0; }
+.q[open] > summary::after { transform: rotate(180deg); }
+.q > summary:focus-visible { outline-color: var(--sk-color-accent); outline-offset: 3px; }
+.q__n { font: 700 var(--t-2xl)/1.3 var(--sk-font-title); letter-spacing: -0.03em; color: var(--sk-color-accent); }
+.q__c { display: grid; gap: var(--sk-space-xs); min-width: 0; }
+.q__tema { font: 700 var(--t-s)/1.3 var(--sk-font-body); color: var(--tinta-suave); }
+.q__texto { font: 600 var(--t-xl)/1.4 var(--sk-font-title); letter-spacing: -0.01em; text-wrap: pretty; }
+.q__m { font: 700 var(--t-s)/2.2rem var(--sk-font-body); color: var(--tinta-suave); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.q__cuerpo { padding: var(--sk-space-l); border: 1px solid var(--sk-color-border); border-top: 0; border-radius: 0 0 var(--bordes-m) var(--bordes-m); background: var(--sk-color-surface); animation: abre var(--dur-corta) ease-out both; }
+@keyframes abre { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.q__dl { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sk-space-l); margin: 0; font: 500 var(--t-m)/1.55 var(--sk-font-body); }
+.q__dl > div { min-width: 0; }
+.q__dl dt { margin-bottom: var(--sk-space-xxs); font: 700 var(--t-s)/1.3 var(--sk-font-body); color: var(--sk-color-text-muted); }
+.q__dl dd { margin: 0; }
+.page .q__dl dd ul { margin: 0; padding-left: var(--sk-space-m); max-width: none; }
+.page .q__dl dd li:last-child { margin-bottom: 0; }
+.q__por dd { font-size: var(--t-m); }
+.q__eva, .q__ojo { padding: var(--sk-space-m); border-radius: var(--bordes-s); }
+.q__eva { background: var(--background-error-light); }
+.q__eva dt { color: var(--sk-color-error); }
+.q__ojo { background: var(--background-warning-light); }
+.q__eje { padding: var(--sk-space-m); border-radius: var(--bordes-s); background: var(--background-secundaria); }
+@media (min-width: 900px) {
+  .q__dl { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sk-space-xl); }
+  .q__por, .q__eva, .q__ojo, .q__eje { grid-column: 1 / -1; }
+}
+.dialogo { display: grid; gap: var(--sk-space-xs); }
+.page .dialogo p { margin: 0; max-width: 34rem; padding: var(--sk-space-xs) var(--sk-space-m); font-size: var(--t-m); line-height: 1.45; border-radius: 18px; }
+.page .dialogo__fp { justify-self: start; background: var(--background-black); color: var(--sk-color-text-inverse); border-bottom-left-radius: var(--bordes-s); }
+.page .dialogo__cl { justify-self: end; background: var(--sk-color-surface); box-shadow: inset 0 0 0 1px var(--sk-color-border); border-bottom-right-radius: var(--bordes-s); }
+.dialogo__q { display: block; font: 700 0.8125rem/1.3 var(--sk-font-body); opacity: .8; }
+
+@media (max-width: 767.98px) {
+  .q > summary { grid-template-columns: auto minmax(0, 1fr) auto; padding: var(--sk-space-m); }
+  .q__m { grid-column: 2; grid-row: 2; line-height: 1.4; }
+  .q__texto { font-size: var(--t-l); }
+  .decir { padding: var(--sk-space-m) var(--sk-space-l); }
+  .regla__n { font-size: 3rem; }
+  .portada__texto .lead:first-child { font-size: var(--t-l); line-height: 1.5; }
+}
+
+/* ───────── Movimiento reducido, transparencia reducida y contraste alto ───────── */
+@media (prefers-reduced-motion: reduce) {
+  [role="tabpanel"], .q__cuerpo { animation: none; }
+  .barra .barra__marca, .q > summary::after, .barra [role="tab"], .page .linea a, .q > summary, .riel a, .reglas5 a { transition: none; }
+  .barra [role="tab"]:active, .q > summary:active, .riel a:active, .reglas5 a:active, .page .linea a:active { transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .barra { background: var(--sk-color-surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-contrast: more) {
+  .barra [role="tablist"] { border-bottom-color: var(--sk-color-text); }
+  .sec, .bloque, .regla { border-top-color: var(--sk-color-text); }
+  .q__cuerpo { border-color: var(--sk-color-text); }
+}
+
+/* ───────── Impresión: todo a la vista, sin pestañas ni botones ───────── */
+@media print {
+  @page { margin: 14mm; }
+  .barra, .top__acciones, .centinela, .riel { display: none !important; }
+  [role="tabpanel"][hidden] { display: block !important; }
+  [role="tabpanel"] { padding-top: var(--sk-space-l); break-before: page; animation: none; }
+  [role="tabpanel"]:first-of-type { break-before: auto; }
+  .durante { display: block; }
+  .page, .top__in { max-width: none; }
+  .q, .decir, .nota, .tabla tr, .caja, .par, .escena > li { break-inside: avoid; }
+  .page h2, .page h3 { break-after: avoid; }
+  .tabla-marco { overflow: visible; }
+  .top, .decir, .q > summary, .imperdibles, .chip, .linea li[data-t="pregunta"] a, .pasos--grandes > li::before { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sec { display: block; }
+  .sec > h3 { position: static; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top__in">
+    <div class="top__logo"><sk-logo sk-style="blanco" aria-label="Skandia" style="height: 34px"></sk-logo></div>
+    <div class="top__acciones"><sk-button id="imprimir" label="Imprimir la guía" icon="pi pi-print" sk-type="secondary" size="small" data-ancho="auto"></sk-button></div>
+    <div class="top__titulo">
+      <h1>Guía de la sesión con clientes Wealth</h1>
+      <p>Skandia Generaciones. Una sesión para el Financial Planner y quien acompaña desde Negocio, sin que UX esté en la sala.</p>
+    </div>
+    <ul class="cifras" aria-label="La sesión en cifras">
+      <li><strong>45</strong><span>minutos</span></li>
+      <li><strong>8</strong><span>preguntas</span></li>
+      <li><strong>3</strong><span>demostraciones</span></li>
+      <li><strong>1</strong><span>grabación de Teams</span></li>
+    </ul>
+  </div>
+</header>
+<div class="centinela" aria-hidden="true"></div>
+<nav class="barra" id="momentos" aria-label="La guía, por momento de la sesión"><div class="barra__in"><div role="tablist" aria-label="Momentos de la sesión"><button role="tab" id="tab-hoja" aria-controls="panel-hoja" aria-selected="true"><i class="pi pi-file" aria-hidden="true"></i>En una hoja</button><button role="tab" id="tab-antes" aria-controls="panel-antes" aria-selected="false" tabindex="-1"><i class="pi pi-list-check" aria-hidden="true"></i>Antes</button><button role="tab" id="tab-como" aria-controls="panel-como" aria-selected="false" tabindex="-1"><i class="pi pi-comments" aria-hidden="true"></i>Cómo preguntar</button><button role="tab" id="tab-durante" aria-controls="panel-durante" aria-selected="false" tabindex="-1"><i class="pi pi-clock" aria-hidden="true"></i>Durante</button><button role="tab" id="tab-despues" aria-controls="panel-despues" aria-selected="false" tabindex="-1"><i class="pi pi-check-circle" aria-hidden="true"></i>Después</button><span class="barra__marca" aria-hidden="true"></span></div></div></nav>
+<main class="page">
+<noscript><p>Esta guía necesita JavaScript y conexión a internet para mostrar las pestañas y los componentes de Skandia.</p></noscript>
+<sk-alert class="regla-grabacion" type="info" title="Regla de grabación" message="Toda entrevista se graba en Microsoft Teams. La grabación se comparte con permisos de edición al correo jaleman@skandia.com.co el mismo día, con el alias de tu cliente en el nombre del archivo y nunca su nombre." closable="false"></sk-alert>
+<div role="tabpanel" id="panel-hoja" aria-labelledby="tab-hoja">
+<h2>La sesión en una hoja</h2>
+<div class="portada">
+  <div class="portada__texto">
+    <p class="lead"><strong>Qué es:</strong> 45 minutos con una persona cliente del segmento Elite Wealth. Se le muestra la herramienta con una familia de ejemplo y se le hacen 8 preguntas. No se vende nada y no se usan datos reales de la persona.</p>
+    <p class="lead"><strong>Qué queda de la sesión:</strong> una grabación de Microsoft Teams. Es lo único que UX recibe y con lo que analiza. Si la sesión no se graba, no sirve.</p>
+  </div>
+  <aside class="imperdibles">
+    <h3>Si falta tiempo</h3>
+    <ul class="imperdibles__p" aria-label="Las preguntas que no se saltan"><li>P1</li><li>P3</li><li>P6</li><li>P7</li></ul>
+    <p>Las que no se saltan son <strong>P1, P3, P6 y P7</strong>. Más abajo, en la pestaña <a href="#durante">Durante</a>, está qué hacer cuando falta tiempo.</p>
+  </aside>
+</div>
+<section class="sec sec--ancha"><h3>Las partes de la sesión</h3><div class="sec__c"><div class="linea-marco"><div class="linea__eje" aria-hidden="true"><span style="--t:0">0:00</span><span style="--t:10">0:10</span><span style="--t:20">0:20</span><span style="--t:30">0:30</span><span style="--t:40">0:40</span><span class="linea__fin">0:45</span></div><ol class="linea" id="linea-hoja" aria-label="Las partes de la sesión, con sus minutos"><li style="--min:5" data-t="admin"><a href="#apertura" title="0:00 a 0:05"><span class="linea__n">Apertura</span><span class="linea__m"><strong>5</strong> min</span></a></li><li style="--min:6" data-t="pregunta"><a href="#p1" title="0:05 a 0:11"><span class="linea__n">P1 y P2</span><span class="linea__m"><strong>6</strong> min</span></a></li><li style="--min:5" data-t="demo"><a href="#demo1" title="0:11 a 0:16"><span class="linea__n">Demo 1</span><span class="linea__m"><strong>5</strong> min</span></a></li><li style="--min:3" data-t="pregunta"><a href="#p3" title="0:16 a 0:19"><span class="linea__n">P3</span><span class="linea__m"><strong>3</strong> min</span></a></li><li style="--min:3" data-t="demo"><a href="#demo2" title="0:19 a 0:22"><span class="linea__n">Demo 2</span><span class="linea__m"><strong>3</strong> min</span></a></li><li style="--min:9" data-t="pregunta"><a href="#p4" title="0:22 a 0:31"><span class="linea__n">P4 a P6</span><span class="linea__m"><strong>9</strong> min</span></a></li><li style="--min:3" data-t="demo"><a href="#demo3" title="0:31 a 0:34"><span class="linea__n">Demo 3</span><span class="linea__m"><strong>3</strong> min</span></a></li><li style="--min:6" data-t="pregunta"><a href="#p7" title="0:34 a 0:40"><span class="linea__n">P7 y P8</span><span class="linea__m"><strong>6</strong> min</span></a></li><li style="--min:3" data-t="admin"><a href="#cierre-cliente" title="0:40 a 0:43"><span class="linea__n">Cierre</span><span class="linea__m"><strong>3</strong> min</span></a></li><li style="--min:2" data-t="admin"><a href="#comentario-final" title="0:43 a 0:45"><span class="linea__n">Final</span><span class="linea__m"><strong>2</strong> min</span></a></li></ol></div><p class="linea__leyenda"><span data-t="pregunta">Preguntas: las lees en voz alta</span><span data-t="demo">Demostración</span><span data-t="admin">Apertura, cierre y comentario</span></p><div class="tabla-marco"><table class="tabla tabla--pila tabla--agenda"><caption class="solo-lectores">Minutos, qué pasa y quién en cada parte</caption><thead><tr><th scope="col">Minutos</th><th scope="col">Qué pasa</th><th scope="col">Quién</th></tr></thead><tbody><tr><td data-l="Minutos">0:00 a 0:05</td><td data-l="Qué pasa">Saludo, encuadre y consentimiento (ya grabando)</td><td data-l="Quién">FP saluda; Negocio lee el consentimiento</td></tr><tr><td data-l="Minutos">0:05 a 0:11</td><td data-l="Qué pasa"><strong>P1 y P2</strong>, antes de mostrar nada</td><td data-l="Quién">FP</td></tr><tr><td data-l="Minutos">0:11 a 0:16</td><td data-l="Qué pasa">Muestra el ejemplo hasta el primer resultado</td><td data-l="Quién">FP</td></tr><tr><td data-l="Minutos">0:16 a 0:19</td><td data-l="Qué pasa"><strong>P3</strong></td><td data-l="Quién">FP</td></tr><tr><td data-l="Minutos">0:19 a 0:22</td><td data-l="Qué pasa">Muestra «Lo que cambia si planeas» y sus alternativas</td><td data-l="Quién">FP</td></tr><tr><td data-l="Minutos">0:22 a 0:31</td><td data-l="Qué pasa"><strong>P4, P5 y P6</strong></td><td data-l="Quién">FP</td></tr><tr><td data-l="Minutos">0:31 a 0:34</td><td data-l="Qué pasa">Muestra la bóveda de ejemplo</td><td data-l="Quién">FP</td></tr><tr><td data-l="Minutos">0:34 a 0:40</td><td data-l="Qué pasa"><strong>P7 y P8</strong></td><td data-l="Quién">FP</td></tr><tr><td data-l="Minutos">0:40 a 0:43</td><td data-l="Qué pasa">Cierre y agradecimiento</td><td data-l="Quién">FP; Negocio confirma que la grabación sigue</td></tr><tr><td data-l="Minutos">0:43 a 0:45</td><td data-l="Qué pasa">Comentario final, sin tu cliente, con la grabación aún encendida</td><td data-l="Quién">FP y Negocio</td></tr></tbody></table></div></div></section>
+<section class="sec"><h3>Las cinco reglas</h3><div class="sec__c"><ol class="reglas5"><li><a href="#regla1"><span class="reglas5__n" aria-hidden="true">1</span><span class="reglas5__t">Lee la pregunta tal cual.</span></a></li><li><a href="#regla2"><span class="reglas5__n" aria-hidden="true">2</span><span class="reglas5__t">Muestra y calla.</span></a></li><li><a href="#regla3"><span class="reglas5__n" aria-hidden="true">3</span><span class="reglas5__t">No completes ni sugieras.</span></a></li><li><a href="#regla4"><span class="reglas5__n" aria-hidden="true">4</span><span class="reglas5__t">No vendas ni defiendas la herramienta.</span></a></li><li><a href="#regla5"><span class="reglas5__n" aria-hidden="true">5</span><span class="reglas5__t">Aguanta el silencio.</span></a></li></ol><p>Cada una, con ejemplos de «así sí» y «así no», está en la pestaña <a href="#como">Cómo preguntar</a>.</p></div></section>
+</div><div role="tabpanel" id="panel-antes" aria-labelledby="tab-antes" hidden>
+<h2>Antes de la sesión</h2>
+<section class="sec" id="por-que"><h3>Por qué estas preguntas</h3><div class="sec__c"><p>En la primera ronda hablamos con 9 Financial Planners (Useberry y entrevistas). Nos dijeron cosas útiles, pero un FP no puede responder por su cliente. Todo lo que dijeron sobre sus clientes es lo que <em>creen</em> que harían. Esta ronda existe para escucharlo de quien lo vive.</p><div class="tabla-marco"><table class="tabla puente tabla--pila"><thead><tr><th scope="col">Lo que ya sabemos por los FPs</th><th scope="col">Lo que solo tu cliente puede contestar</th><th scope="col">Pregunta</th></tr></thead><tbody><tr><td data-l="Lo que ya sabemos por los FPs">El resultado convence: poner en cifras lo que cuesta no planear. Pero varios no supieron explicarlo</td><td data-l="Lo que solo tu cliente puede contestar" class="puente__falta">Si lo entiende solo, sin que se lo expliquen</td><td data-l="Pregunta"><span class="chip">P3</span></td></tr><tr><td data-l="Lo que ya sabemos por los FPs">La herramienta parte de una persona sola. A varios no les cupo la pareja, los hijos, la empresa o lo que hay fuera del país</td><td data-l="Lo que solo tu cliente puede contestar" class="puente__falta">Qué de su propia familia no se vería reflejado, y con quién decide</td><td data-l="Pregunta"><span class="chip">P2</span><span class="chip">P4</span></td></tr><tr><td data-l="Lo que ya sabemos por los FPs">Creen que sus clientes no cuentan lo que tienen fuera de Skandia</td><td data-l="Lo que solo tu cliente puede contestar" class="puente__falta">Si lo contaría y qué necesitaría saber antes</td><td data-l="Pregunta"><span class="chip">P5</span></td></tr><tr><td data-l="Lo que ya sabemos por los FPs">Seis de nueve piden que la herramienta termine en una solución de Skandia</td><td data-l="Lo que solo tu cliente puede contestar" class="puente__falta">Qué espera que pase después de ver su resultado y de parte de quién</td><td data-l="Pregunta"><span class="chip">P6</span></td></tr><tr><td data-l="Lo que ya sabemos por los FPs">La bóveda les parece buena idea, pero casi nadie la usó: opinan después de una explicación del equipo</td><td data-l="Lo que solo tu cliente puede contestar" class="puente__falta">Qué le serviría de verdad, sin que se la vendamos</td><td data-l="Pregunta"><span class="chip">P7</span></td></tr><tr><td data-l="Lo que ya sabemos por los FPs">Algunos clientes creen cosas que no son sobre qué pasa con sus productos si faltan</td><td data-l="Lo que solo tu cliente puede contestar" class="puente__falta">Qué cree él o ella que pasaría</td><td data-l="Pregunta"><span class="chip">P1</span></td></tr></tbody></table></div></div></section>
+<section class="sec" id="invitar"><h3>A quién invitar</h3><div class="sec__c"><ul><li>Una persona del segmento Elite Wealth con la que ya conversas de su futuro y de su familia.</li><li>Que quiera participar, sin presión. Debe quedar claro desde la invitación que <strong>no es una oferta</strong> y que puede decir que no.</li><li>Déjala por fuera si perdió a un familiar hace poco o si está en una reclamación con Skandia.</li><li><strong>Esta vez no hace falta que su caso sea sencillo.</strong> Usamos una familia de ejemplo, así que sirve igual quien tiene pareja que decide con ella, una empresa familiar o bienes fuera del país. Lo que no encaje en el ejemplo es justamente lo que queremos oír en P4.</li></ul></div></section>
+<section class="sec" id="invitacion"><h3>Texto para invitar</h3><div class="sec__c"><p>Adáptalo a cómo le hablas.</p><blockquote class="decir"><p class="decir__q">El FP escribe o dice</p><p>«[Nombre], en Skandia estamos probando una herramienta nueva que ayuda a ver qué pasaría con el patrimonio y con la familia si una persona faltara, y a dejar todo ordenado. Es una primera versión y me gustaría mostrártela en una conversación de 45 minutos. Es por Teams y la vamos a grabar, con tu permiso. No tienes que traer documentos ni datos tuyos: la mostramos con una familia de ejemplo. Tu opinión nos sirve más que cualquier aplauso. ¿Te interesa?»</p></blockquote></div></section>
+<section class="sec" id="lista"><h3>Lista de comprobación, el día anterior</h3><div class="sec__c"><div class="columnas">
+<section class="caja"><h4>FP</h4><div class="checks"><sk-checkbox label="Mi cliente aceptó, con día, hora y enlace de Teams."></sk-checkbox><sk-checkbox label="Abrí el prototipo que me pasó UX y comprobé que carga. Necesita conexión a internet y se ve mejor en un computador."></sk-checkbox><sk-checkbox label="Practiqué el recorrido de la pestaña Durante una vez, cronometrado. Si no cabe, recorté el recorrido, no las preguntas."></sk-checkbox><sk-checkbox label="Me leí las 8 preguntas en voz alta."></sk-checkbox></div></section>
+<section class="caja"><h4>Negocio</h4><div class="checks"><sk-checkbox label="Organizo la reunión de Teams (en general solo quien organiza o presenta puede grabar, si su organización lo permite)."></sk-checkbox><sk-checkbox label="Probé el botón de grabar en una reunión de prueba y sé dónde queda el archivo."></sk-checkbox><sk-checkbox label="Tengo a mano el texto del consentimiento (pestaña Durante, apertura)."></sk-checkbox><sk-checkbox label="Sé a quién le voy a compartir la grabación y con qué permiso (pestaña Después)."></sk-checkbox></div></section>
+<section class="caja"><h4>Prototipo</h4><div class="checks"><sk-checkbox label="El enlace es el que indicó UX. Si arriba a la derecha ves un interruptor «Ver por qué», o en el pie los enlaces «Guía del prototipo» e «Informe de hallazgos», ese es el enlace de revisión interna: no es para clientes. Pide el otro a UX."></sk-checkbox><sk-checkbox label="«Cargar un caso de ejemplo» abre un cuadro con tres casos. Usa siempre el Caso B."></sk-checkbox></div></section>
+</div></div></section>
+<section class="sec" id="datos"><h3>Qué datos se usan</h3><div class="sec__c"><ul><li>El prototipo se muestra <strong>solo con el Caso B</strong>, que es una familia ficticia. No escribas en él nombres ni cifras de tu cliente.</li><li>Tu cliente puede mencionar cifras o situaciones suyas al conversar. No pasa nada: está en la grabación, con su consentimiento, y se guarda bajo el alias.</li><li>No pidas documentos de identidad ni nombres completos de terceros.</li></ul></div></section>
+<section class="sec" id="roles"><h3>Quién hace qué</h3><div class="sec__c"><div class="tabla-marco"><table class="tabla tabla--pila tabla--roles"><thead><tr><th scope="col">Tarea</th><th scope="col">FP</th><th scope="col">Negocio</th></tr></thead><tbody><tr><td data-l="Tarea"><strong>Habla con la persona</strong></td><td data-l="FP"><strong>Sí.</strong> Saluda, pregunta, muestra la herramienta</td><td data-l="Negocio">No. Solo si tu cliente se dirige a Negocio</td></tr><tr><td data-l="Tarea"><strong>Grabación</strong></td><td data-l="FP">Confirma en voz alta que está grabando</td><td data-l="Negocio"><strong>Inicia la grabación de Teams antes del consentimiento</strong> y comprueba que sigue encendida hasta el final</td></tr><tr><td data-l="Tarea"><strong>Consentimiento</strong></td><td data-l="FP">Presenta a Negocio</td><td data-l="Negocio"><strong>Lo lee</strong> y espera el «sí» o el «no»</td></tr><tr><td data-l="Tarea"><strong>Tiempo</strong></td><td data-l="FP">Sigue la tabla de la pestaña En una hoja</td><td data-l="Negocio">Avisa «van 20 minutos» al FP por el chat privado de Teams, solo si hay desvío</td></tr><tr><td data-l="Tarea"><strong>Notas</strong></td><td data-l="FP">No toma</td><td data-l="Negocio"><strong>Opcional:</strong> anota el minuto de la grabación donde la persona duda, se emociona, se ríe o se queda en silencio</td></tr><tr><td data-l="Tarea"><strong>Después</strong></td><td data-l="FP">Comentario final</td><td data-l="Negocio">Comentario final y <strong>compartir la grabación</strong></td></tr></tbody></table></div><p><strong>Máximo tres personas en la reunión, contando a tu cliente:</strong> tu cliente, tú y Negocio. Más gente cambia lo que la persona está dispuesta a decir.</p><p><strong>Negocio no responde por tu cliente ni completa sus frases.</strong> Si algo no se entiende, quien pregunta es el FP.</p></div></section>
+<section class="sec" id="no-pregunta"><h3>Lo que esta guía no pregunta, y por qué</h3><div class="sec__c"><ul><li><strong>El precio.</strong> El comité tiene abierta la decisión de si se cobra el diagnóstico. Con los FPs casi todo lo que salió lo trajo la moderación. No se pregunta aquí; si tu cliente lo saca, déjalo hablar.</li><li><strong>Cómo se usa cada pantalla.</strong> UX no está y la sesión es corta. Lo que importa es qué entiende y qué espera, no dónde da clic.</li><li><strong>Las preguntas transversales del playbook de investigación</strong> (qué valora más en una experiencia financiera, etc.). No caben en 8 preguntas.</li><li><strong>Si la usaría.</strong> «¿La usarías?» casi siempre recibe un sí. Preguntamos qué le sirve (P7) y qué cambiaría (P8).</li></ul></div></section>
+<section class="sec" id="confirmar"><h3>Antes de tu primera sesión, confirma con UX</h3><div class="sec__c"><ul><li>Qué enlace del prototipo usar. Hoy hay uno para revisión interna, que lleva el interruptor «Ver por qué», y otro para pruebas con FPs; ninguno está pensado para clientes. UX lo define y te lo pasa.</li><li>Que Legal confirmó que la sesión se puede grabar con el consentimiento de la pestaña Durante.</li><li>Cuántas sesiones se hacen por semana y a quién se le comparte la grabación si jaleman@skandia.com.co no está disponible.</li></ul></div></section>
+</div><div role="tabpanel" id="panel-como" aria-labelledby="tab-como" hidden>
+<h2>Cómo preguntar</h2>
+<p class="lead">En la primera ronda con FPs hubo 99 observaciones de moderación. En 24 la pregunta ya traía la respuesta dentro, en 19 se explicó la herramienta antes de que la persona opinara y en 18 se hizo una pregunta cerrada. Por eso 23 de los 74 veredictos con evidencia quedaron marcados como inducidos o en parte inducidos: no sabemos si lo dijeron por convicción o porque se lo pusimos en la boca. Estas cinco reglas existen para evitarlo.</p>
+<section class="regla" id="regla1"><div class="regla__n" aria-hidden="true">1</div><div class="regla__c"><h3><span class="solo-lectores">Regla 1. </span>Lee la pregunta tal cual</h3><p>Cambiar una palabra cambia la respuesta. Léela como está escrita y solo ajusta el tratamiento («tú» o «usted») a como ya se hablan.</p><ul class="pares"><li class="par"><p class="par__si"><span class="par__r"><i class="pi pi-check" aria-hidden="true"></i>Así sí</span>«¿Con quién conversas o decides las decisiones sobre tu patrimonio?»</p><p class="par__no"><span class="par__r"><i class="pi pi-times" aria-hidden="true"></i>Así no</span>«¿Lo decides solo, con tu familia o con tu abogado?» (las opciones ya son la respuesta)</p></li></ul></div></section>
+<section class="regla" id="regla2"><div class="regla__n" aria-hidden="true">2</div><div class="regla__c"><h3><span class="solo-lectores">Regla 2. </span>Muestra y calla</h3><p>Cuando aparezca una pantalla nueva, <strong>no la expliques</strong>. Deja que tu cliente la lea y reaccione. Si algo no se entiende y lo explicas, hiciste desaparecer justo lo que queríamos ver. Primero pregunta; si la persona no entiende, eso es el dato.</p><ul class="pares"><li class="par"><p class="par__si"><span class="par__r"><i class="pi pi-check" aria-hidden="true"></i>Así sí</span>(Muestras el resultado y callas unos segundos.) «¿Qué entiendes de esto?»</p><p class="par__no"><span class="par__r"><i class="pi pi-times" aria-hidden="true"></i>Así no</span>«Aquí ves lo que pasaría con tu patrimonio, y esta barra es el ahorro por usar las alternativas.»</p></li><li class="par"><p class="par__si"><span class="par__r"><i class="pi pi-check" aria-hidden="true"></i>Así sí</span>«Este bloque es un ejemplo, no tus datos.» (una frase y nada más)</p><p class="par__no"><span class="par__r"><i class="pi pi-times" aria-hidden="true"></i>Así no</span>«Y ese bloque de la bóveda no tiene ninguna responsabilidad legal ni funcionalidad, es solo una cajita de recuerdos.»</p></li></ul></div></section>
+<section class="regla" id="regla3"><div class="regla__n" aria-hidden="true">3</div><div class="regla__c"><h3><span class="solo-lectores">Regla 3. </span>No completes ni sugieras</h3><p>No termines sus frases, no resumas por tu cliente y no propongas lo que «debería» hacer la herramienta. Si la persona dice algo a medias, espera o repregunta.</p><ul class="pares"><li class="par"><p class="par__si"><span class="par__r"><i class="pi pi-check" aria-hidden="true"></i>Así sí</span>«¿Cómo así?»</p><p class="par__no"><span class="par__r"><i class="pi pi-times" aria-hidden="true"></i>Así no</span>«O sea, lo que dices es que la herramienta debería guardar el avance, ¿cierto?»</p></li><li class="par"><p class="par__si"><span class="par__r"><i class="pi pi-check" aria-hidden="true"></i>Así sí</span>«Cuéntame más.»</p><p class="par__no"><span class="par__r"><i class="pi pi-times" aria-hidden="true"></i>Así no</span>«¿No crees que lo podrías hacer tú solo?»</p></li><li class="par"><p class="par__si"><span class="par__r"><i class="pi pi-check" aria-hidden="true"></i>Así sí</span>«¿Qué esperabas que pasara aquí?»</p><p class="par__no"><span class="par__r"><i class="pi pi-times" aria-hidden="true"></i>Así no</span>«¿Te pareció claro?» (cualquiera dice que sí)</p></li></ul></div></section>
+<section class="regla" id="regla4"><div class="regla__n" aria-hidden="true">4</div><div class="regla__c"><h3><span class="solo-lectores">Regla 4. </span>No vendas ni defiendas la herramienta</h3><p>Eres quien sabe vender, y por eso esta es la regla que más cuesta. En esta sesión solo preguntas y escuchas.</p><ul><li>Si tu cliente pregunta por un producto, por una alternativa concreta o por precio: «Eso lo vemos aparte; ahora me interesa cómo lo ves tú.» Si recomendaras un producto aquí, la conversación podría convertirse en una asesoría con reglas propias. La herramienta es contenido educativo, no una recomendación de inversión.</li><li>Si critica la herramienta, <strong>agradece y no la defiendas</strong>: «Eso nos sirve mucho.»</li><li>No le cuentes por qué fue elegido o elegida. «Escogimos a clientes que podrían tener interés» predispone la respuesta.</li><li>Si la persona saca por su cuenta el tema del costo o del cobro, déjala hablar. No pongas una cifra ni propongas un cobro.</li></ul></div></section>
+<section class="regla" id="regla5"><div class="regla__n" aria-hidden="true">5</div><div class="regla__c"><h3><span class="solo-lectores">Regla 5. </span>Aguanta el silencio</h3><p>Después de preguntar, <strong>cuenta hasta cinco por dentro</strong>. Casi siempre, lo más valioso llega después de la primera respuesta. Si pasan más de diez segundos, pregunta: «¿Qué estás pensando?»</p></div></section>
+<section class="sec" id="repreguntas"><h3>Repreguntas que sirven casi siempre</h3><div class="sec__c"><div class="tabla-marco"><table class="tabla tabla--pila"><thead><tr><th scope="col">En vez de</th><th scope="col">Usa</th></tr></thead><tbody><tr><td data-l="En vez de">¿Te pareció claro?</td><td data-l="Usa">¿Qué entendiste de esta parte?</td></tr><tr><td data-l="En vez de">¿Te gustó?</td><td data-l="Usa">¿Qué fue lo primero que pensaste?</td></tr><tr><td data-l="En vez de">¿No crees que…?</td><td data-l="Usa">¿Cómo lo verías tú?</td></tr><tr><td data-l="En vez de">¿Es fácil?</td><td data-l="Usa">¿Qué esperabas que pasara aquí?</td></tr><tr><td data-l="En vez de">¿Lo usarías?</td><td data-l="Usa">¿En qué situación te sería útil, y en cuál no?</td></tr></tbody></table></div><p>Y las que valen para todo: «¿Cómo así?», «Cuéntame más», «¿Y eso qué significó para ti?», «¿Puedes darme un ejemplo?».</p></div></section>
+</div><div role="tabpanel" id="panel-durante" aria-labelledby="tab-durante" hidden><div class="durante"><nav class="riel" aria-label="Dónde vas en la sesión"><p class="riel__t0">La sesión</p><ol><li><a href="#apertura" data-riel="apertura"><span class="riel__t">0:00</span><span class="riel__n">Apertura</span></a></li><li><a href="#p1" data-riel="p1"><span class="riel__t">0:05</span><span class="riel__n">P1 y P2</span></a></li><li><a href="#demo1" data-riel="demo1"><span class="riel__t">0:11</span><span class="riel__n">Demo 1</span></a></li><li><a href="#p3" data-riel="p3"><span class="riel__t">0:16</span><span class="riel__n">P3</span></a></li><li><a href="#demo2" data-riel="demo2"><span class="riel__t">0:19</span><span class="riel__n">Demo 2</span></a></li><li><a href="#p4" data-riel="p4"><span class="riel__t">0:22</span><span class="riel__n">P4 a P6</span></a></li><li><a href="#demo3" data-riel="demo3"><span class="riel__t">0:31</span><span class="riel__n">Demo 3</span></a></li><li><a href="#p7" data-riel="p7"><span class="riel__t">0:34</span><span class="riel__n">P7 y P8</span></a></li><li><a href="#cierre-cliente" data-riel="cierre-cliente"><span class="riel__t">0:40</span><span class="riel__n">Cierre</span></a></li><li><a href="#comentario-final" data-riel="comentario-final"><span class="riel__t">0:43</span><span class="riel__n">Final</span></a></li><li class="riel__aparte"><a href="#falta-tiempo" data-riel="falta-tiempo"><span class="riel__n">Si falta tiempo</span></a></li><li><a href="#incomodidad" data-riel="incomodidad"><span class="riel__n">Si tu cliente se incomoda</span></a></li></ol></nav><div class="durante__cuerpo">
+<h2>Durante la sesión</h2>
+<p>Para seguir la sesión de arriba abajo. Cada pregunta trae la frase para leer; abre la tarjeta para ver por qué se hace, qué escuchar y qué evitar.</p>
+<p class="clave"><span class="clave__negro">Fondo negro</span> es lo que lees en voz alta. <span class="clave__blanco">Fondo blanco</span> es lo que haces y lo que escuchas.</p>
+<div class="durante__movil"><div class="linea-marco"><div class="linea__eje" aria-hidden="true"><span style="--t:0">0:00</span><span style="--t:10">0:10</span><span style="--t:20">0:20</span><span style="--t:30">0:30</span><span style="--t:40">0:40</span><span class="linea__fin">0:45</span></div><ol class="linea" id="linea-durante" aria-label="Las partes de la sesión, con sus minutos"><li style="--min:5" data-t="admin"><a href="#apertura" title="0:00 a 0:05"><span class="linea__n">Apertura</span><span class="linea__m"><strong>5</strong> min</span></a></li><li style="--min:6" data-t="pregunta"><a href="#p1" title="0:05 a 0:11"><span class="linea__n">P1 y P2</span><span class="linea__m"><strong>6</strong> min</span></a></li><li style="--min:5" data-t="demo"><a href="#demo1" title="0:11 a 0:16"><span class="linea__n">Demo 1</span><span class="linea__m"><strong>5</strong> min</span></a></li><li style="--min:3" data-t="pregunta"><a href="#p3" title="0:16 a 0:19"><span class="linea__n">P3</span><span class="linea__m"><strong>3</strong> min</span></a></li><li style="--min:3" data-t="demo"><a href="#demo2" title="0:19 a 0:22"><span class="linea__n">Demo 2</span><span class="linea__m"><strong>3</strong> min</span></a></li><li style="--min:9" data-t="pregunta"><a href="#p4" title="0:22 a 0:31"><span class="linea__n">P4 a P6</span><span class="linea__m"><strong>9</strong> min</span></a></li><li style="--min:3" data-t="demo"><a href="#demo3" title="0:31 a 0:34"><span class="linea__n">Demo 3</span><span class="linea__m"><strong>3</strong> min</span></a></li><li style="--min:6" data-t="pregunta"><a href="#p7" title="0:34 a 0:40"><span class="linea__n">P7 y P8</span><span class="linea__m"><strong>6</strong> min</span></a></li><li style="--min:3" data-t="admin"><a href="#cierre-cliente" title="0:40 a 0:43"><span class="linea__n">Cierre</span><span class="linea__m"><strong>3</strong> min</span></a></li><li style="--min:2" data-t="admin"><a href="#comentario-final" title="0:43 a 0:45"><span class="linea__n">Final</span><span class="linea__m"><strong>2</strong> min</span></a></li></ol></div><p class="linea__leyenda"><span data-t="pregunta">Preguntas: las lees en voz alta</span><span data-t="demo">Demostración</span><span data-t="admin">Apertura, cierre y comentario</span></p><p class="atajos">Si algo se sale del guion: <a href="#falta-tiempo">si falta tiempo</a> o <a href="#incomodidad">si tu cliente se incomoda</a>.</p></div>
+
+<section class="bloque" id="apertura">
+<h3>Apertura, de 0:00 a 0:05</h3>
+<ol class="pasos"><li><strong>Negocio inicia la grabación de Teams.</strong> Antes de decir nada más. El consentimiento tiene que quedar grabado.</li><li><strong>Fija la fecha y la versión:</strong> el FP dice: «Estamos grabando. Hoy es [fecha] y vamos a mostrar el prototipo [nombre o enlace].» (Así UX sabe qué versión se usó.)</li><li><strong>El FP encuadra</strong>, con estas palabras:</li></ol>
+<blockquote class="decir"><p class="decir__q">El FP lee</p><p>«Gracias por tu tiempo. Estamos construyendo una herramienta que ayuda a ver qué pasaría con el patrimonio y con la familia si una persona faltara, y a dejar todo ordenado. Es una primera versión y es contenido educativo: no es una asesoría ni una recomendación de inversión, y no es una oferta. Lo que no se entienda o no te sirva nos ayuda más que lo que sí. No hay respuestas correctas, puedes pasar cualquier pregunta y puedes parar cuando quieras. Para mostrártela vamos a usar una familia de ejemplo: no necesitas compartir tus datos.»</p></blockquote>
+<p><strong>4. Negocio lee el consentimiento.</strong> Es el texto del playbook de investigación de Skandia. Es el único texto de la guía que va en «usted» y se lee tal cual, sin resumirlo ni cambiarlo:</p>
+<blockquote class="decir"><p class="decir__q">Negocio lee, primera parte</p><p>«[Nombre], recuerde que sus datos personales y sus datos personales sensibles serán tratados de conformidad con la Ley 1581 de 2012 y con nuestra política de privacidad y tratamiento de datos personales, que puede consultar en https://www.skandia.co/politica-de-tratamiento-de-informacion.</p><p>¿Autoriza usted el tratamiento de sus datos personales privados y sensibles por el término que sea necesario para cumplir con las finalidades autorizadas, que son el desarrollo de esta investigación? <strong>Responda sí o no.</strong>»</p></blockquote>
+<blockquote class="decir"><p class="decir__q">Negocio lee, segunda parte</p><p>«Además, para enriquecer el análisis de la investigación, nos gustaría grabar esta reunión en audio y video. La grabación es de uso interno y exclusivo del equipo de investigación de Skandia, no se comparte públicamente ni se usa con ningún otro fin. ¿Autoriza la grabación de esta sesión? <strong>Responda sí o no.</strong>»</p></blockquote>
+<p><strong>5. Verifica antes de seguir:</strong></p>
+<div class="checks"><sk-checkbox label="Dijo sí a los datos."></sk-checkbox><sk-checkbox label="Dijo sí a la grabación."></sk-checkbox><sk-checkbox label="Quedó grabado."></sk-checkbox></div>
+<div class="nota nota--ojo"><p class="nota__t"><i class="pi pi-exclamation-circle" aria-hidden="true"></i>Si dice no a cualquiera de las dos</p><p>Negocio <strong>detiene la grabación</strong>, el FP agradece, y la sesión termina. Tu cliente no pierde nada: puedes tener tu reunión normal con él o ella aparte. Sin grabación no hay sesión de investigación.</p></div>
+</section>
+
+<section class="bloque" id="antes-de-mostrar">
+<h3>Antes de mostrar nada, de 0:05 a 0:11</h3>
+<p>P1 y P2 se preguntan <strong>antes</strong> de enseñar la herramienta a propósito: después de ver el resultado, la persona ya no puede decir qué creía antes. No abras el prototipo todavía.</p>
+<div class="preguntas"><details class="q" id="p1"><summary><span class="q__n">P1</span><span class="q__c"><span class="q__tema">Lo que cree que pasaría</span><span class="q__texto">«Piensa en lo que has construido: tus inversiones, tus inmuebles, tus seguros. Si algún día faltaras, ¿qué crees que pasaría con eso?»</span></span><span class="q__m">3 min</span></summary><div class="q__cuerpo"><dl class="q__dl"><div class="q__por"><dt>Por qué la hacemos</dt><dd>Según los FPs, clientes y a veces ellos mismos creen cosas que no son sobre qué pasa si alguien falta: por ejemplo, con un CDT con cotitular, con un beneficiario en el fondo voluntario o con una pareja que no es heredera. Antes de ver nada, queremos saber qué cree esta persona, para compararlo después con lo que muestra el resultado.</dd></div><div class="q__esc"><dt>Qué escuchar</dt><dd>Qué cree que pasaría, aunque esté equivocado: <strong>no lo corrijas</strong>. Qué tan seguro está. Si habla de «mi esposa», «mis hijos» o «mi abogado»: anótalo, será útil en P2. Si cambia de tono o evita el tema, no insistas.</dd></div><div class="q__cor"><dt>Si responde corto</dt><dd><ul><li>«¿Cómo crees que sería ese proceso?»</li><li>«¿Qué sería lo primero que pasaría?»</li></ul></dd></div><div class="q__eva"><dt>Evita</dt><dd><ul><li>Corregir lo que dice («en realidad eso pasa por…»). Aquí queremos su creencia, no la tuya.</li><li>Dar opciones: «¿Crees que lo heredaría tu esposa o que habría un proceso largo?»</li></ul></dd></div><div class="q__ojo"><dt>Ojo</dt><dd>Es el tema que más puede tocar. Dilo suave y sin dramatizar. Si se emociona, mira «Si tu cliente se incomoda».</dd></div></dl></div></details><details class="q" id="p2"><summary><span class="q__n">P2</span><span class="q__c"><span class="q__tema">Con quién decide</span><span class="q__texto">«Cuando se trata de decisiones como esta sobre tu patrimonio, ¿con quién las conversas o las decides?»</span></span><span class="q__m">3 min</span></summary><div class="q__cuerpo"><dl class="q__dl"><div class="q__por"><dt>Por qué la hacemos</dt><dd>Ocho de los nueve FPs nos contaron que la decisión de firmar pasa por otras personas: la pareja, los hijos, el abogado, el contador. Si la herramienta es de una sola persona y la decisión es de varias, el diseño cambia. Es una de las cinco decisiones que le toca tomar al comité.</dd></div><div class="q__esc"><dt>Qué escuchar</dt><dd>Quiénes aparecen (pareja, hijos, abogado, contador, otro asesor) y <strong>quién tiene la última palabra</strong>. Si menciona otros asesores, anótalo: es parte de lo que le interesa a Skandia.</dd></div><div class="q__cor"><dt>Si responde corto</dt><dd><ul><li>«Cuéntame de la última vez que decidiste algo importante: ¿quién más estuvo?»</li><li>«¿Quién tuvo la última palabra?»</li></ul></dd></div><div class="q__eva"><dt>Evita</dt><dd><ul><li>Las opciones dentro de la pregunta: «¿Lo decides solo, con tu familia o con tu abogado?»</li><li>Resumir por la persona: «O sea que lo decides tú y luego se lo cuentas a tu esposa.»</li></ul></dd></div></dl></div></details></div>
+</section>
+
+<section class="bloque" id="demo1">
+<h3>Demostración 1: el ejemplo hasta el primer resultado, de 0:11 a 0:16</h3>
+<p>Comparte pantalla con el prototipo ya abierto y di una sola frase: «Voy a cargar una familia de ejemplo, así que no hace falta escribir nada.»</p>
+<ol class="escena escena--tiempos"><li class="escena__cab" aria-hidden="true"><span></span><span>Qué haces</span><span>Qué ves</span><span>Tiempo</span></li><li class="escena__paso"><span class="escena__n">1</span><div class="escena__haz" data-l="Qué haces">Entras a la conversación (en el inicio, la opción <strong>Conversación</strong> del encabezado)</div><div class="escena__ves" data-l="Qué ves">Una pantalla titulada «Lo que dejas listo para los tuyos»</div><span class="escena__t" data-l="Tiempo">0:20</span></li><li class="escena__paso"><span class="escena__n">2</span><div class="escena__haz" data-l="Qué haces">Clic en <strong>Cargar un caso de ejemplo</strong> y, en el cuadro, <strong>Cargar</strong> en el <strong>Caso B: el ejemplo del prototipo</strong></div><div class="escena__ves" data-l="Qué ves">Aviso «Caso B cargado». La autorización de la herramienta queda marcada sola</div><span class="escena__t" data-l="Tiempo">0:30</span></li><li class="escena__paso"><span class="escena__n">3</span><div class="escena__haz" data-l="Qué haces"><strong>Empezar</strong> y luego <strong>Continuar</strong> en cada paso: «¿Quién cuenta contigo?», «¿Qué has construido hasta hoy?» y «Lo que ya tienes y lo que te importa»</div><div class="escena__ves" data-l="Qué ves">Los datos del ejemplo ya vienen llenos. No los comentes; dilo si te preguntan: «Son los datos de la familia de ejemplo»</div><span class="escena__t" data-l="Tiempo">1:00</span></li><li class="escena__paso"><span class="escena__n">4</span><div class="escena__haz" data-l="Qué haces"><strong>Ver mi diagnóstico</strong></div><div class="escena__ves" data-l="Qué ves">La pantalla <strong>«Lo que le llegaría a tu familia»</strong>, con cuatro cifras arriba</div><span class="escena__t" data-l="Tiempo">0:10</span></li><li class="escena__paso escena__paso--calla"><span class="escena__n">5</span><div class="escena__haz" data-l="Qué haces"><strong>Calla.</strong> Deja el resultado en pantalla y no hables. Cuenta hasta cinco</div><div class="escena__ves" data-l="Qué ves">La persona lee. Si pregunta algo, devuélvele: «¿Qué entiendes?»</div><span class="escena__t" data-l="Tiempo">3:00</span></li></ol>
+<div class="preguntas"><details class="q" id="p3"><summary><span class="q__n">P3</span><span class="q__c"><span class="q__tema">Qué entiende del resultado</span><span class="q__texto">«Con tus palabras: ¿qué entiendes de este resultado?»</span></span><span class="q__m">3 min</span></summary><div class="q__cuerpo"><dl class="q__dl"><div class="q__por"><dt>Por qué la hacemos</dt><dd>Cinco de ocho FPs dijeron no entender o no saber explicar una parte, sobre todo de dónde sale el ahorro. Queremos saber si un cliente lo entiende <strong>sin que nadie se lo explique</strong>. Si lo entiende solo a medias, es un hallazgo, no un fallo de tu cliente ni tuyo.</dd></div><div class="q__esc"><dt>Qué escuchar</dt><dd>Qué cifra señala primero. Si dice «esto es lo que me costaría no planear» o algo equivalente, el mensaje central llegó. Dónde se pierde: el impuesto frente a los gastos de trámite, de dónde sale el ahorro, qué significan los porcentajes.</dd></div><div class="q__cor"><dt>Si responde corto</dt><dd><ul><li>«¿Qué te llama la atención?»</li><li>«¿De dónde crees que sale esa diferencia?»</li></ul></dd></div><div class="q__eva"><dt>Evita</dt><dd><ul><li>Explicar mientras habla. Aunque se equivoque en una cifra, déjalo: «Gracias, sigamos.»</li><li>Preguntar: «¿Te pareció claro?»</li></ul></dd></div><div class="q__ojo"><dt>Ojo</dt><dd>No celebres ni corrijas. Un «Muy bien» o un «Casi» cambian lo que dirá después.</dd></div></dl></div></details></div>
+</section>
+
+<section class="bloque" id="demo2">
+<h3>Demostración 2: lo que cambia si planeas, de 0:19 a 0:22</h3>
+<ol class="escena"><li class="escena__cab" aria-hidden="true"><span></span><span>Qué haces</span><span>Qué ves</span></li><li class="escena__paso"><span class="escena__n">1</span><div class="escena__haz" data-l="Qué haces">En la barra de capítulos, clic en <strong>3 Lo que cambia si planeas</strong></div><div class="escena__ves" data-l="Qué ves">«Sin planeación» y «Con las alternativas» lado a lado</div></li><li class="escena__paso"><span class="escena__n">2</span><div class="escena__haz" data-l="Qué haces">Baja hasta <strong>«Alternativas según tu situación»</strong> y detente</div><div class="escena__ves" data-l="Qué ves">Una tabla de alternativas: para qué sirve cada una y quién puede implementarla</div></li><li class="escena__paso escena__paso--calla"><span class="escena__n">3</span><div class="escena__haz" data-l="Qué haces"><strong>Calla</strong> y deja que la persona lea la tabla</div><div class="escena__ves" data-l="Qué ves">Si pregunta cuál le conviene: «Eso lo vemos aparte; ahora me interesa cómo lo ves tú»</div></li></ol>
+<div class="preguntas"><details class="q" id="p4"><summary><span class="q__n">P4</span><span class="q__c"><span class="q__tema">Qué se parece y qué no</span><span class="q__texto">«Pensando en tu propia situación, ¿en qué se parece a esto y en qué no?»</span></span><span class="q__m">3 min</span></summary><div class="q__cuerpo"><dl class="q__dl"><div class="q__por"><dt>Por qué la hacemos</dt><dd>Cinco FPs chocaron con que la herramienta parte de una sola persona: no cabían la pareja, los hijos, la empresa familiar ni lo que hay en el exterior. Queremos que sea tu cliente quien diga qué de su familia no cabría. Cuanto más distinto sea su caso, más nos sirve.</dd></div><div class="q__esc"><dt>Qué escuchar</dt><dd>Qué menciona que no estaba en el ejemplo: pareja, hijos de otra unión, empresa, bienes fuera del país, un hijo con una condición especial. Eso es lo que hay que construir.</dd></div><div class="q__cor"><dt>Si responde corto</dt><dd><ul><li>«¿Qué le agregarías para que fuera tu caso?»</li><li>«¿Qué sería diferente en tu familia?»</li></ul></dd></div><div class="q__eva"><dt>Evita</dt><dd><ul><li>Sugerir lo que falta: «¿No crees que falta la empresa?»</li><li>Prometer que se agregará. «Lo anotamos» es suficiente.</li></ul></dd></div></dl></div></details><details class="q" id="p5"><summary><span class="q__n">P5</span><span class="q__c"><span class="q__tema">Lo que tiene por fuera</span><span class="q__texto">«Para hacer esto con tu caso, habría que incluir todo lo que tienes, también lo que esté fuera de Skandia. ¿Qué necesitarías saber antes de contarlo?»</span></span><span class="q__m">3 min</span></summary><div class="q__cuerpo"><dl class="q__dl"><div class="q__por"><dt>Por qué la hacemos</dt><dd>Los FPs creen que los clientes no cuentan lo que tienen por fuera, y que sin eso el diagnóstico pierde valor. No sabemos si es cierto, ni qué haría falta para que lo contaran. No preguntamos si tiene bienes por fuera: preguntamos qué necesitaría saber.</dd></div><div class="q__esc"><dt>Qué escuchar</dt><dd>Las condiciones: dónde quedaría la información, quién la vería, para qué se usaría, si queda registrada, si la ve su FP. Si dice «yo no cuento eso», pregunta por qué. Es información, no una barrera.</dd></div><div class="q__cor"><dt>Si responde corto</dt><dd><ul><li>«¿Qué te daría tranquilidad para hacerlo?»</li><li>«¿Qué te haría dudar?»</li></ul></dd></div><div class="q__eva"><dt>Evita</dt><dd><ul><li>«¿Tienes cosas fuera de Skandia?» Es una pregunta cerrada y puede incomodar.</li><li>Tranquilizar antes de tiempo: «Tranquilo, eso es confidencial.» No prometas lo que no sabes.</li></ul></dd></div></dl></div></details><details class="q" id="p6"><summary><span class="q__n">P6</span><span class="q__c"><span class="q__tema">Qué esperaría después</span><span class="q__texto">«Si vieras un resultado así con tus cifras, ¿qué esperarías que pasara después?»</span></span><span class="q__m">3 min</span></summary><div class="q__cuerpo"><dl class="q__dl"><div class="q__por"><dt>Por qué la hacemos</dt><dd>Seis de nueve FPs piden que la herramienta termine en una solución o un producto de Skandia. Es la decisión que más pesa en el diseño. Queremos oírlo de los clientes: si esperan un siguiente paso, cuál y de parte de quién. <strong>No ofrezcas ningún producto ni sugieras que Skandia lo tiene.</strong></dd></div><div class="q__esc"><dt>Qué escuchar</dt><dd>Si espera una solución («que me digan qué hacer»), un acompañamiento, un trámite resuelto, hablar con su abogado, o nada. Y de quién: tú, Skandia, un especialista, su abogado.</dd></div><div class="q__cor"><dt>Si responde corto</dt><dd><ul><li>«¿Quién te gustaría que te acompañara en ese paso?»</li><li>«¿Qué harías tú después de verlo?»</li></ul></dd></div><div class="q__eva"><dt>Evita</dt><dd><ul><li>Ofrecer: «Nosotros podríamos ayudarte con eso.»</li><li>Preguntar: «¿Te gustaría que Skandia te diera la solución?» (cualquiera dice que sí).</li></ul></dd></div><div class="q__eje"><dt>Cómo suena bien</dt><dd><div class="dialogo"><p class="dialogo__fp"><span class="dialogo__q">FP</span>«Si vieras un resultado así con tus cifras, ¿qué esperarías que pasara después?»</p><p class="dialogo__cl"><span class="dialogo__q">Cliente</span>«Pues… que alguien me diga cómo se hace.»</p><p class="dialogo__fp"><span class="dialogo__q">FP</span>(cinco segundos de silencio) «¿Quién te gustaría que te acompañara en eso?»</p><p class="dialogo__cl"><span class="dialogo__q">Cliente</span>«Alguien de confianza, mi abogado o tú.»</p><p class="dialogo__fp"><span class="dialogo__q">FP</span>«Gracias. Sigamos.»</p></div></dd></div></dl></div></details></div>
+</section>
+
+<section class="bloque" id="demo3">
+<h3>Demostración 3: la bóveda de ejemplo, de 0:31 a 0:34</h3>
+<ol class="escena"><li class="escena__cab" aria-hidden="true"><span></span><span>Qué haces</span><span>Qué ves</span></li><li class="escena__paso"><span class="escena__n">1</span><div class="escena__haz" data-l="Qué haces">En la barra de capítulos, clic en <strong>4 Qué sigue</strong> y luego <strong>Ver la bóveda de demostración</strong></div><div class="escena__ves" data-l="Qué ves">Una pantalla «Tu bóveda digital»</div></li><li class="escena__paso"><span class="escena__n">2</span><div class="escena__haz" data-l="Qué haces">Clic en <strong>Ver una bóveda de ejemplo</strong> (no en «Empezar la demostración»)</div><div class="escena__ves" data-l="Qué ves">«Bóveda digital de Mariana Restrepo», con un aviso de que es un ejemplo y no son datos de nadie</div></li><li class="escena__paso"><span class="escena__n">3</span><div class="escena__haz" data-l="Qué haces">Abre las pestañas <strong>Deseos</strong> y <strong>Personas</strong>, 30 segundos en cada una, sin explicar</div><div class="escena__ves" data-l="Qué ves">Lo que la persona dejaría escrito y quién lo recibiría</div></li><li class="escena__paso escena__paso--calla"><span class="escena__n">4</span><div class="escena__haz" data-l="Qué haces"><strong>Calla</strong></div><div class="escena__ves" data-l="Qué ves">La persona lee</div></li></ol>
+<p>Si tu cliente pregunta qué es: «Es una demostración: hoy no está en funcionamiento y no guarda información. ¿Qué ves ahí?» No expliques más.</p>
+<div class="preguntas"><details class="q" id="p7"><summary><span class="q__n">P7</span><span class="q__c"><span class="q__tema">Lo que le serviría de la bóveda</span><span class="q__texto">«Pensando en tu familia, ¿qué de lo que viste en la bóveda te serviría, si algo?»</span></span><span class="q__m">3 min</span></summary><div class="q__cuerpo"><dl class="q__dl"><div class="q__por"><dt>Por qué la hacemos</dt><dd>A los FPs la bóveda les pareció buena idea, pero casi nadie la usó: su opinión llegó después de que el equipo se la explicó. Queremos saber qué le serviría a un cliente que la acaba de ver <strong>sin explicación</strong>, y qué la frena. «Si algo» es a propósito: aceptamos que la respuesta sea «nada».</dd></div><div class="q__esc"><dt>Qué escuchar</dt><dd>Qué parte menciona (los deseos, la persona designada, el sobre, ordenar documentos) y con qué palabras. Si dice «eso lo hace mi abogado» o «para eso tengo el banco»: es la respuesta que más nos interesa.</dd></div><div class="q__cor"><dt>Si responde corto</dt><dd><ul><li>«¿Y qué te haría dudar de usarla?»</li><li>«¿Hoy cómo resolverías eso, con quién o dónde?»</li></ul></dd></div><div class="q__eva"><dt>Evita</dt><dd><ul><li>Explicar qué hace la bóveda. Una sola frase inicial («Es una demostración») y nada más.</li><li>Vender el concepto: «Con esto tu familia nunca más se perdería.»</li></ul></dd></div></dl></div></details><details class="q" id="p8"><summary><span class="q__n">P8</span><span class="q__c"><span class="q__tema">Una sola cosa que cambiaría</span><span class="q__texto">«Si pudieras cambiar una sola cosa de lo que viste hoy, ¿cuál sería?»</span></span><span class="q__m">3 min</span></summary><div class="q__cuerpo"><dl class="q__dl"><div class="q__por"><dt>Por qué la hacemos</dt><dd>Es la misma pregunta que hicimos a los FPs, así podemos comparar lo que cambiaría un FP con lo que cambiaría un cliente. Obliga a escoger, y lo que escoge indica qué pesa más.</dd></div><div class="q__esc"><dt>Qué escuchar</dt><dd>Una sola cosa, aunque quiera decir varias: «¿Y si fuera solo una?». Si dice «nada», pregunta: «¿Qué le faltaría para que lo usaras?».</dd></div><div class="q__cor"><dt>Si responde corto</dt><dd><ul><li>«¿Por qué esa y no otra?»</li></ul></dd></div><div class="q__eva"><dt>Evita</dt><dd><ul><li>Ofrecer una lista: «¿Cambiarías los textos, las cifras o la bóveda?»</li><li>Prometer: «Eso lo vamos a arreglar.»</li></ul></dd></div></dl></div></details></div>
+</section>
+
+<section class="bloque" id="cierre-cliente">
+<h3>Cierre con la persona, de 0:40 a 0:43</h3>
+<blockquote class="decir"><p class="decir__q">El FP dice, con tus palabras</p><p>«Muchas gracias. Lo que nos contaste nos sirve para mejorar la herramienta. Si más adelante quieres ver cómo queda, yo te cuento. Y cuando quieras, puedes pedir que no usemos lo que dijiste hoy.»</p></blockquote>
+<p>Negocio comprueba que la grabación sigue encendida y se despide. <strong>Tu cliente se desconecta; ustedes dos se quedan</strong> para el comentario final (pestaña <a href="#despues">Después</a>).</p>
+</section>
+
+<section class="bloque" id="falta-tiempo">
+<h3>Si el tiempo no alcanza</h3>
+<div class="tabla-marco"><table class="tabla tabla--pila"><thead><tr><th scope="col">Situación</th><th scope="col">Qué haces</th></tr></thead><tbody><tr><td data-l="Situación">Vas retrasado en la mitad de la sesión</td><td data-l="Qué haces">No recortes el resultado ni las alternativas. Pasa los tres pasos de datos sin comentarlos y usa una sola repregunta por pregunta</td></tr><tr><td data-l="Situación">Tu cliente tiene que irse a los 30 minutos</td><td data-l="Qué haces">Haz solo <strong>P1, P3, P6 y P7</strong></td></tr><tr><td data-l="Situación">Tu cliente llegó tarde</td><td data-l="Qué haces">Empieza con el consentimiento y haz P1. Salta P2: con quién decide también aparece en P4</td></tr><tr><td data-l="Situación">Una respuesta se alarga y es valiosa</td><td data-l="Qué haces">Déjala. Es mejor 6 preguntas buenas que 8 apuradas</td></tr><tr><td data-l="Situación">Quedan 5 minutos</td><td data-l="Qué haces"><strong>P8</strong> y el cierre. Nunca se pierde el cierre</td></tr></tbody></table></div>
+<p><strong>Las cuatro que no se saltan:</strong> P1 (qué cree), P3 (si entiende), P6 (qué espera después), P7 (qué le sirve de la bóveda).</p>
+</section>
+
+<section class="bloque" id="incomodidad">
+<h3>Si tu cliente se incomoda</h3>
+<p>El tema puede tocar: se habla de qué pasaría si una persona faltara. No somos terapeutas, pero sí cuidamos la conversación.</p>
+<p><strong>Señales:</strong> silencio largo, cambio de voz, ojos llorosos, cambio de tema, mirar el reloj, bajar el tono, pedir terminar.</p>
+<p><strong>Qué haces</strong></p>
+<ol class="pasos"><li>Pausa: «¿Quieres que paremos un momento?»</li><li>Ofrece seguir sin ese punto o retomar otro día.</li><li><strong>No insistas</strong> ni interpretes lo que siente.</li><li>Si pide parar, <strong>se para</strong>. No preguntes por qué. Negocio detiene la grabación si lo pide.</li></ol>
+<ul class="pares"><li class="par"><p class="par__si"><span class="par__r"><i class="pi pi-check" aria-hidden="true"></i>Así sí</span>«Gracias por contarnos esto.»</p><p class="par__no"><span class="par__r"><i class="pi pi-times" aria-hidden="true"></i>Así no</span>«No se preocupe, no va a pasar nada.»</p></li><li class="par"><p class="par__si"><span class="par__r"><i class="pi pi-check" aria-hidden="true"></i>Así sí</span>«Vamos a tu ritmo.»</p><p class="par__no"><span class="par__r"><i class="pi pi-times" aria-hidden="true"></i>Así no</span>«Ya casi terminamos.» (apura)</p></li><li class="par"><p class="par__si"><span class="par__r"><i class="pi pi-check" aria-hidden="true"></i>Así sí</span>«¿Quieres que paremos?»</p><p class="par__no"><span class="par__r"><i class="pi pi-times" aria-hidden="true"></i>Así no</span>«Es normal que te sientas así.» (interpreta)</p></li><li class="par"><p class="par__si"><span class="par__r"><i class="pi pi-check" aria-hidden="true"></i>Así sí</span>«Lo que dices nos sirve mucho.»</p><p class="par__no"><span class="par__r"><i class="pi pi-times" aria-hidden="true"></i>Así no</span>«Eso es justo lo que la herramienta resuelve.» (vende)</p></li></ul>
+<p><strong>Al día siguiente:</strong> el FP le escribe un mensaje breve de agradecimiento y le deja la puerta abierta. Si la reacción vino de una pantalla o una pregunta, dilo en el comentario final: es un hallazgo para el diseño, no un error de tu cliente.</p>
+</section>
+</div></div></div><div role="tabpanel" id="panel-despues" aria-labelledby="tab-despues" hidden>
+<h2>Al terminar</h2>
+<section class="bloque" id="comentario-final">
+<h3>Comentario final, de 0:43 a 0:45</h3>
+<p>Sin tu cliente, con la grabación encendida. Tu cliente se desconectó. FP y Negocio dicen en voz alta, uno después del otro, en dos minutos:</p>
+<ol class="pasos pasos--grandes"><li><strong>Lo que más me llamó la atención de lo que dijo.</strong></li><li><strong>Lo que no dijo, pero se notó:</strong> un silencio, una duda, una risa, un cambio de tono. (Si fue en una pantalla o pregunta concreta, nómbrala.)</li><li><strong>Lo que salió distinto a esta guía:</strong> una pregunta que no se hizo, una que se cambió, una explicación que se te escapó.</li></ol>
+<p>Es la mejor ayuda que le puedes dar a UX, que no estuvo. Hablen con naturalidad; la grabación lo recoge.</p>
+</section>
+<section class="bloque" id="compartir">
+<h3>Compartir la grabación, el mismo día</h3>
+<div class="nota nota--info"><p class="nota__t"><i class="pi pi-info-circle" aria-hidden="true"></i>Regla de grabación</p><p>Toda entrevista se graba en <strong>Microsoft Teams</strong>, y la grabación se comparte con <strong>permisos de edición</strong> al correo <strong>jaleman@skandia.com.co</strong>.</p></div>
+<ol class="pasos pasos--grandes"><li>Detén la grabación de Teams y espera unos minutos a que se procese. El archivo queda en la carpeta <em>Grabaciones</em> de OneDrive de quien la inició, y el enlace aparece en el chat de la reunión. (Los pasos exactos pueden variar según tu versión de Teams.)</li><li>Abre el archivo en OneDrive, haz clic en <strong>Compartir</strong>, escribe <strong>jaleman@skandia.com.co</strong> y cambia el permiso a <strong>«Puede editar»</strong> (no «Puede ver»).</li><li>Envía el enlace.</li><li><strong>Nombre del archivo:</strong> <code>AAAA-MM-DD-alias-FP</code>, por ejemplo <code>2026-12-03-cliente07-fp-ejemplo</code>. <strong>Nunca el nombre de tu cliente.</strong></li><li>Comprueba que el enlace abre y que se oye el consentimiento al principio.</li></ol>
+</section>
+</div>
+</main>
+<script>
+(function () {
+  var raiz = document.getElementById('momentos');
+  var tabs = Array.prototype.slice.call(raiz.querySelectorAll('[role="tab"]'));
+  var marca = raiz.querySelector('.barra__marca');
+  var lista = raiz.querySelector('[role="tablist"]');
+  var actual = null;
+
+  function mover(t) { if (!t || !marca) return; marca.style.transform = 'translateX(' + t.offsetLeft + 'px) scaleX(' + (t.offsetWidth / 100) + ')'; }
+  function panelDe(t) { return document.getElementById(t.getAttribute('aria-controls')); }
+  function activar(t, opciones) {
+    opciones = opciones || {};
+    var previo = actual, dir = previo ? Math.sign(tabs.indexOf(t) - tabs.indexOf(previo)) : 0;
+    tabs.forEach(function (x) {
+      var on = x === t;
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+      x.tabIndex = on ? 0 : -1;
+      var panel = panelDe(x);
+      if (on && x !== previo) { panel.style.setProperty('--dir', dir); panel.style.animation = 'none'; void panel.offsetWidth; panel.style.animation = ''; }
+      panel.hidden = !on;
+    });
+    actual = t;
+    mover(t);
+    if (opciones.foco) t.focus();
+    if (opciones.hash !== false) {
+      var id = t.id.replace('tab-', '');
+      try { history.replaceState(null, '', '#' + id); } catch (e) { /* file:// o iframe */ }
+    }
+    marcarRiel();
+  }
+  function tabDeId(id) {
+    var el = document.getElementById(id); if (!el) return null;
+    var panel = el.closest('[role="tabpanel"]'); if (!panel) return null;
+    return tabs.filter(function (t) { return t.getAttribute('aria-controls') === panel.id; })[0] || null;
+  }
+  // Ir a una pestaña o a un punto de la guía, aunque esté en otra pestaña o en una tarjeta cerrada
+  // Al cambiar de pestaña no se vuelve a recorrer el encabezado: se queda justo bajo la barra
+  function alInicio() {
+    var c = document.querySelector('.centinela'); if (!c) return;
+    var y = c.getBoundingClientRect().top + window.scrollY;
+    if (window.scrollY > y) window.scrollTo(0, y);
+  }
+  function irA(id) {
+    var t = tabs.filter(function (x) { return x.id === 'tab-' + id; })[0];
+    if (t) { activar(t, { hash: true }); alInicio(); return true; }
+    var destino = tabDeId(id); if (!destino) return false;
+    if (destino !== actual) activar(destino, { hash: false });
+    var el = document.getElementById(id);
+    var det = el.closest('details'); if (det) det.open = true;
+    if (el.tagName === 'DETAILS') el.open = true;
+    el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    try { history.replaceState(null, '', '#' + id); } catch (e) { }
+    marcarRiel();
+    return true;
+  }
+
+  tabs.forEach(function (t) { t.addEventListener('click', function () { activar(t); alInicio(); }); });
+  lista.addEventListener('keydown', function (e) {
+    var i = tabs.indexOf(document.activeElement); if (i < 0) return;
+    var d = { ArrowRight: tabs[(i + 1) % tabs.length], ArrowLeft: tabs[(i - 1 + tabs.length) % tabs.length], Home: tabs[0], End: tabs[tabs.length - 1] }[e.key];
+    if (d) { e.preventDefault(); activar(d, { foco: true }); }
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]'); if (!a) return;
+    var id = a.getAttribute('href').slice(1); if (!id) return;
+    if (irA(id)) e.preventDefault();
+  });
+  window.addEventListener('hashchange', function () { var id = location.hash.slice(1); if (id) irA(id); });
+  new ResizeObserver(function () { mover(actual); }).observe(lista);
+
+  // La barra es un material: solo muestra su borde cuando hay contenido pasando por debajo
+  var barra = document.querySelector('.barra'), centinela = document.querySelector('.centinela');
+  if (barra && centinela && 'IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { barra.classList.toggle('pegada', !es[0].isIntersecting); }).observe(centinela);
+  }
+
+  // El riel de «Durante» sigue por dónde vas en la sesión
+  var enlacesRiel = Array.prototype.slice.call(document.querySelectorAll('[data-riel]'));
+  var pendiente = false;
+  function marcarRiel() {
+    pendiente = false;
+    var panel = document.getElementById('panel-durante');
+    if (!panel || panel.hidden) return;
+    var linea = window.innerHeight * 0.3, vigente = null;
+    enlacesRiel.forEach(function (a) {
+      var el = document.getElementById(a.getAttribute('data-riel'));
+      if (el && el.getClientRects().length && el.getBoundingClientRect().top <= linea) vigente = a;
+    });
+    enlacesRiel.forEach(function (a) { if (a === vigente) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }
+  window.addEventListener('scroll', function () { if (!pendiente) { pendiente = true; requestAnimationFrame(marcarRiel); } }, { passive: true });
+  window.addEventListener('resize', marcarRiel);
+
+  // Teclado en las tarjetas de pregunta
+  document.querySelectorAll('.preguntas').forEach(function (g) {
+    g.addEventListener('keydown', function (e) {
+      var heads = Array.prototype.slice.call(g.querySelectorAll(':scope > details > summary')), i = heads.indexOf(document.activeElement); if (i < 0) return;
+      var d = { ArrowDown: heads[(i + 1) % heads.length], ArrowUp: heads[(i - 1 + heads.length) % heads.length] }[e.key];
+      if (d) { e.preventDefault(); d.focus(); }
+    });
+  });
+
+  // Impresión: abre todas las tarjetas y las deja como estaban
+  var abiertas = [];
+  window.addEventListener('beforeprint', function () {
+    abiertas = Array.prototype.map.call(document.querySelectorAll('details'), function (d) { return [d, d.open]; });
+    abiertas.forEach(function (x) { x[0].open = true; });
+  });
+  window.addEventListener('afterprint', function () { abiertas.forEach(function (x) { x[0].open = x[1]; }); });
+  var imp = document.getElementById('imprimir'); if (imp) imp.addEventListener('click', function () { window.print(); });
+
+  // Estado inicial: la pestaña o el punto del enlace; si no hay, «En una hoja»
+  var inicial = location.hash.slice(1);
+  if (!(inicial && irA(inicial))) activar(tabs[0], { hash: false });
+  mover(actual);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { mover(actual); });
+})();
+</script>
+</body>
+</html>
