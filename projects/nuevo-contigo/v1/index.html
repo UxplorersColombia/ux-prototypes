@@ -471,7 +471,7 @@
   .mv-cuenta{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#F2F2F2;color:#404040;font-size:12px;line-height:20px;font-weight:600}
   .mv-tipo[aria-pressed="true"] .mv-cuenta{background:#fff;color:#00C73D}
   .mv-tipo:focus-visible{outline:2px solid #0099DE;outline-offset:2px}
-  .mv-acc{flex:none}
+  .mv-acc{flex:none;margin-left:auto} /* si los chips ocupan toda la fila, los botones bajan pero siguen a la derecha */
   .mv-tipos .mv-tipo-selw{display:none}
   .mv-tipo-selw select{appearance:none;-webkit-appearance:none;width:100%;height:38px;padding:8px 32px 8px 12px;border:1px solid #E9E9E9;border-radius:8px;background:#fff;color:#404040;font-family:'Open Sans',sans-serif;font-size:14px;line-height:22px;cursor:pointer}
   .mv-tipo-selw select:focus-visible{outline:2px solid #0099DE;outline-offset:2px}
@@ -525,6 +525,10 @@
   .mv-ord.asc .o-down,.mv-ord.desc .o-up{opacity:.3}
   .mv-ord:focus-visible{outline:2px solid #0099DE;outline-offset:2px;border-radius:4px}
   .mv-tabla--fija .mv-ord{pointer-events:auto}
+  /* Tag "Vigente" en la columna Tipo (aportes que aún tienen saldo); la columna se alarga para que quepa en un renglón */
+  .mv-vig{display:inline-flex;align-items:center;height:20px;margin-left:6px;padding:0 8px;border-radius:10px;background:#E6F9EB;color:#008A2B;font-size:11px;line-height:20px;font-weight:700;vertical-align:middle;white-space:nowrap}
+  .mv-tabla[data-extra] th[data-col="tipo"]{width:150px} /* en vistas con pocas columnas Tipo ya es ancha */
+  .mv-tabla td[data-col="tipo"]{white-space:nowrap}
   .mv-pags[hidden]{display:none}
   .mv-pags{display:flex;align-items:center;justify-content:center;gap:16px}
   .mv-flecha{display:inline-flex;padding:0;border:0;background:none;cursor:pointer}
@@ -542,7 +546,7 @@
     .mv-tipos-lbl{width:100%}
     .mv-tipos .mv-tipo{display:none}
     .mv-tipos .mv-tipo-selw{display:flex;width:100%}
-    .mv-acc{flex-wrap:nowrap}
+    .mv-acc{flex-wrap:nowrap;margin-left:0}
     .mv-acc .mv-filtrar{flex:1;height:38px}
     .mv-acc .mv-ico{flex:none}
     .mv-estado .mv-limpiar{font-size:12px}
@@ -3474,9 +3478,10 @@ document.addEventListener('DOMContentLoaded',()=>{
           <div class="mv-barra">
             <div class="mv-tipos" role="group" aria-label="Tipo de movimiento">
               <label class="mv-tipos-lbl" for="mv-tipo-sel">Tipo de movimiento</label>
-              <span class="mv-sel-w mv-tipo-selw"><select id="mv-tipo-sel"><option value="todos">Todos</option><option value="aportes">Aportes</option><option value="retiros">Retiros</option><option value="transferencias">Transferencias</option></select><img src="assets/mov/arrow-up.svg" width="16" height="16" alt="" class="mv-chev"></span>
+              <span class="mv-sel-w mv-tipo-selw"><select id="mv-tipo-sel"><option value="todos">Todos</option><option value="aportes">Todos los aportes</option><option value="vigentes">Aportes vigentes</option><option value="retiros">Retiros</option><option value="transferencias">Transferencias</option></select><img src="assets/mov/arrow-up.svg" width="16" height="16" alt="" class="mv-chev"></span>
               <button type="button" class="mv-tipo" data-tipo="todos" aria-pressed="true"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Todos <span class="mv-cuenta" data-cuenta="todos"></span></button>
-              <button type="button" class="mv-tipo" data-tipo="aportes" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Aportes <span class="mv-cuenta" data-cuenta="aportes"></span></button>
+              <button type="button" class="mv-tipo" data-tipo="aportes" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Todos los aportes <span class="mv-cuenta" data-cuenta="aportes"></span></button>
+              <button type="button" class="mv-tipo" data-tipo="vigentes" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Aportes vigentes <span class="mv-cuenta" data-cuenta="vigentes"></span></button>
               <button type="button" class="mv-tipo" data-tipo="retiros" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Retiros <span class="mv-cuenta" data-cuenta="retiros"></span></button>
               <button type="button" class="mv-tipo" data-tipo="transferencias" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Transferencias <span class="mv-cuenta" data-cuenta="transferencias"></span></button>
             </div>
@@ -4088,7 +4093,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   let ia=0, ir=0, it=0;
   const FILAS=MOV.map(f=>{ const o={tipo:f[0],fecha:f[1],bruto:f[2],neto:f[3]};
     if(f[0]==='Aporte programado'||f[0]==='Aporte único'){ const i=ia++, meses=Math.max(0,(HOY-fecha(f[1]))/2.63e9);
-      o.cert=i%3!==0; o.exento=i%2===0; o.conting=i%4===1; o.traslado=i%5===2;
+      o.cert=i%3!==0; o.exento=i%2===0; o.conting=i%4===1; o.traslado=i%5===2; o.vigente=i%3!==2;
       o.rentab=8.4+((i*37)%30)/10; o.capital=f[2]; o.rend=f[2]*(Math.pow(1+o.rentab/100,meses/12)-1); }
     if(f[0]==='Transferencia'||f[0]==='Transferencia automática'){ const TR=f[0]==='Transferencia'?[['FVP Especial CAT 12 meses - D','FPV Strategist Liquidez Col']]:[['FPV Strategist Liquidez Col','FVP Especial CAT 30/04/2030'],['FPV Strategist Liquidez Col','FVP Renta Fija Marzo 2029-I']];
       const x=TR[it++%TR.length]; o.origen=x[0]; o.destino=x[1]; }
@@ -4096,7 +4101,9 @@ document.addEventListener('DOMContentLoaded',()=>{
       o.dest=RET[0]; o.metodo=RET[1]; o.banco=RET[2]; }
     return o; });
   const GRUPO={aportes:['Aporte programado','Aporte único'],retiros:['Retiro'],transferencias:['Transferencia','Transferencia automática']};
-  const NOMBRE={aportes:'Aportes',retiros:'Retiros',transferencias:'Transferencias'};
+  const NOMBRE={aportes:'Todos los aportes',vigentes:'Aportes vigentes',retiros:'Retiros',transferencias:'Transferencias'};
+  const esAporte=k=>k==='aportes'||k==='vigentes'; // Aportes vigentes: aportes que aún tienen saldo en el contrato
+  const deTipo=k=>k==='vigentes'?FILAS.filter(f=>GRUPO.aportes.includes(f.tipo)&&f.vigente):FILAS.filter(f=>GRUPO[k].includes(f.tipo));
   const SINO=v=>v?'Sí':'No';
   const METODO={cheque:'Cheque',girado:'Girado a cuenta',ach:'Transferencia ACH'}, BANCO={bogota:'Banco de Bogotá',bancolombia:'Bancolombia',bbva:'BBVA'};
   const CUENTA={bogota:'Ahorros ***4521',bancolombia:'Ahorros ***7730',bbva:'Corriente ***1185'};
@@ -4113,20 +4120,20 @@ document.addEventListener('DOMContentLoaded',()=>{
   const st={tipo:'todos',periodo:'60',desde:'',hasta:'',opc:new Set(['cert','nocert','exento','noexento','conting','noconting']),opcr:new Set(OPCR),cols:{base:new Set(COLS.base.map(c=>c[0])),aportes:new Set(COLS.aportes.map(c=>c[0])),retiros:new Set(COLS.retiros.map(c=>c[0])),transferencias:new Set(COLS.transferencias.map(c=>c[0]))}};
   let pag=1;
   const orden={col:null,dir:1}; // ordenar filas por columna (flechas en los títulos)
-  const grupoDe=k=>k==='aportes'||k==='retiros'||k==='transferencias'?k:'base';
+  const grupoDe=k=>esAporte(k)?'aportes':k==='retiros'||k==='transferencias'?k:'base';
   const grupoCols=()=>grupoDe(st.tipo);
   function lista(){
-    let L=st.tipo==='todos'?FILAS:FILAS.filter(f=>GRUPO[st.tipo].includes(f.tipo));
+    let L=st.tipo==='todos'?FILAS:deTipo(st.tipo);
     const R=rangoPeriodo(); if(R) L=L.filter(f=>{ const x=fecha(f.fecha); return x>=R[0]&&x<=R[1]; });
     if(st.tipo==='retiros'){ const o=st.opcr; L=L.filter(f=>o.has('d:'+f.dest)&&o.has('m:'+f.metodo)&&(!f.banco||o.has('b:'+f.banco))); }
-    if(st.tipo==='aportes'){ const o=st.opc; L=L.filter(f=>(f.cert?o.has('cert'):o.has('nocert'))&&(f.exento?o.has('exento'):o.has('noexento'))&&(f.conting?o.has('conting'):o.has('noconting'))); }
+    if(esAporte(st.tipo)){ const o=st.opc; L=L.filter(f=>(f.cert?o.has('cert'):o.has('nocert'))&&(f.exento?o.has('exento'):o.has('noexento'))&&(f.conting?o.has('conting'):o.has('noconting'))); }
     const c=orden.col&&COLS[grupoCols()].find(x=>x[0]===orden.col);
     if(c){ const v=f=>c[0]==='fecha'?fecha(f.fecha).getTime():typeof f[c[0]]==='number'?f[c[0]]:typeof f[c[0]]==='boolean'?+f[c[0]]:String(c[2](f));
       L=[...L].sort((a,b)=>{ const x=v(a), y=v(b); return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'es'))*orden.dir; }); }
     return L;
   }
   const porPag=()=>tam.value==='todos'?Math.max(1,lista().length):(Number(tam.value)||10), total=()=>Math.max(1,Math.ceil(lista().length/porPag()));
-  document.querySelectorAll('[data-cuenta]').forEach(c=>{ const k=c.dataset.cuenta; c.textContent=k==='todos'?FILAS.length:FILAS.filter(f=>GRUPO[k].includes(f.tipo)).length; });
+  document.querySelectorAll('[data-cuenta]').forEach(c=>{ const k=c.dataset.cuenta; c.textContent=k==='todos'?FILAS.length:deTipo(k).length; });
   const tipoSel=document.getElementById('mv-tipo-sel');
   [...tipoSel.options].forEach(o=>{ o.textContent+=' ('+document.querySelector('.mv-cuenta[data-cuenta="'+o.value+'"]').textContent+')'; });
   tipoSel.addEventListener('change',()=>elegirTipo(tipoSel.value));
@@ -4139,14 +4146,14 @@ document.addEventListener('DOMContentLoaded',()=>{
     if(k==='custom'){ const a=st.desde?new Date(st.desde+'T00:00'):new Date(2020,0,1), b=st.hasta?new Date(st.hasta+'T23:59'):fin; return [a,b]; }
     const n=Number(k); if(!n) return null; const d=new Date(HOY); d.setMonth(d.getMonth()-n); return [d,fin];
   }
-  function activos(){ return (st.tipo!=='todos'?1:0)+(st.periodo!==PER_DEF?1:0)+(st.tipo==='aportes'&&st.opc.size<6?1:0)+(st.tipo==='retiros'&&st.opcr.size<OPCR.length?1:0)+(st.cols[grupoCols()].size<COLS[grupoCols()].length?1:0); }
+  function activos(){ return (st.tipo!=='todos'?1:0)+(st.periodo!==PER_DEF?1:0)+(esAporte(st.tipo)&&st.opc.size<6?1:0)+(st.tipo==='retiros'&&st.opcr.size<OPCR.length?1:0)+(st.cols[grupoCols()].size<COLS[grupoCols()].length?1:0); }
   function pintar(){
     const L=lista(), n=porPag(), filas=L.slice((pag-1)*n,pag*n);
     const cols=COLS[grupoCols()].filter(c=>st.cols[grupoCols()].has(c[0]));
     { const tb=th.closest('table'); tb.dataset.grupo=grupoCols(); if(cols.length>9){ tb.dataset.extra=''; tb.style.setProperty('--mv-n',cols.length); } else { delete tb.dataset.extra; tb.style.removeProperty('--mv-n'); } }
-    th.innerHTML='<tr><th scope="col" class="mv-det">Detalles</th>'+cols.map(c=>{ const on=orden.col===c[0]; return '<th scope="col"'+(on?' aria-sort="'+(orden.dir>0?'ascending':'descending')+'"':'')+'><button type="button" class="mv-ord'+(on?(orden.dir>0?' asc':' desc'):'')+'" data-ord="'+c[0]+'" aria-label="Ordenar por '+c[1]+'"><span>'+c[1]+'</span>'+ORD_ICO+'</button></th>'; }).join('')+'</tr>';
+    th.innerHTML='<tr><th scope="col" class="mv-det">Detalles</th>'+cols.map(c=>{ const on=orden.col===c[0]; return '<th scope="col" data-col="'+c[0]+'"'+(on?' aria-sort="'+(orden.dir>0?'ascending':'descending')+'"':'')+'><button type="button" class="mv-ord'+(on?(orden.dir>0?' asc':' desc'):'')+'" data-ord="'+c[0]+'" aria-label="Ordenar por '+c[1]+'"><span>'+c[1]+'</span>'+ORD_ICO+'</button></th>'; }).join('')+'</tr>';
     const movil=['tipo','fecha','bruto','neto','capital','rend'];
-    tb.innerHTML=filas.length?filas.map(f=>'<tr><td class="mv-det" data-col="det"><button type="button" class="mv-ojo" aria-label="Ver detalle: '+tipoVisible(f.tipo)+' del '+f.fecha+'">'+EYE+'</button></td>'+cols.map(c=>'<td data-col="'+c[0]+'"'+(movil.includes(c[0])?'':' class="mv-solo-esc"')+'>'+c[2](f)+'</td>').join('')+'</tr>').join('')
+    tb.innerHTML=filas.length?filas.map(f=>'<tr><td class="mv-det" data-col="det"><button type="button" class="mv-ojo" aria-label="Ver detalle: '+tipoVisible(f.tipo)+' del '+f.fecha+'">'+EYE+'</button></td>'+cols.map(c=>'<td data-col="'+c[0]+'"'+(movil.includes(c[0])?'':' class="mv-solo-esc"')+'>'+c[2](f)+(c[0]==='tipo'&&f.vigente?' <span class="mv-vig">Vigente</span>':'')+'</td>').join('')+'</tr>').join('')
       :'<tr><td colspan="'+(cols.length+1)+'" class="mv-vacio">No hay movimientos con estos filtros.</td></tr>';
     const filtrado=st.tipo!=='todos'||activos()>0;
     document.getElementById('mv-mostrando').textContent='Mostrando '+filas.length+' de '+L.length+' movimientos';
@@ -4224,7 +4231,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     listaCols.innerHTML=COLS[grupo].map(c=>'<label class="mvf-cb"><input type="checkbox" name="col" value="'+c[0]+'"'+(marcadas.has(c[0])?' checked':'')+'><span>'+c[1]+'</span></label>').join('');
     sincTodos('col');
   }
-  function formTipo(){ const k=selTipo.value; secOpc.hidden=k!=='aportes'; document.getElementById('mvf-opc-retiros').hidden=k!=='retiros'; pintarCols(grupoDe(k),st.cols[grupoDe(k)]); }
+  function formTipo(){ const k=selTipo.value; secOpc.hidden=!esAporte(k); document.getElementById('mvf-opc-retiros').hidden=k!=='retiros'; pintarCols(grupoDe(k),st.cols[grupoDe(k)]); }
   function abrir(enColumnas){
     volver=document.activeElement;
     selTipo.value=st.tipo; selPer.value=st.periodo; if(st.desde) document.getElementById('mvf-desde').value=st.desde; if(st.hasta) document.getElementById('mvf-hasta').value=st.hasta; document.getElementById('mvf-rango').hidden=st.periodo!=='custom';
@@ -4271,7 +4278,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   document.querySelector('[data-mv="credito"]').addEventListener('click',()=>aviso('Créditos preaprobados: en construcción.'));
   document.querySelector('[data-mv="copiar"]').addEventListener('click',async()=>{
     const n=porPag(), filas=lista().slice((pag-1)*n,pag*n), cols=COLS[grupoCols()].filter(c=>st.cols[grupoCols()].has(c[0]));
-    const s=['Movimientos del contrato #100000063061'+(st.tipo==='todos'?'':' · '+NOMBRE[st.tipo]),'',cols.map(c=>c[1]).join('\t')].concat(filas.map(f=>cols.map(c=>c[2](f)).join('\t'))).join('\n');
+    const s=['Movimientos del contrato #100000063061'+(st.tipo==='todos'?'':' · '+NOMBRE[st.tipo]),'',cols.map(c=>c[1]).join('\t')].concat(filas.map(f=>cols.map(c=>c[2](f)+(c[0]==='tipo'&&f.vigente?' (vigente)':'')).join('\t'))).join('\n');
     try{ await navigator.clipboard.writeText(s); }catch(e){ const ta=document.createElement('textarea'); ta.value=s; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy');}catch(_){} ta.remove(); }
     aviso('Copiaste los movimientos de esta página. Puedes pegarlos en Excel o en un correo.');
   });
@@ -5954,8 +5961,8 @@ document.addEventListener('DOMContentLoaded',()=>{
       <h2 class="mvf-tit" id="mvf-tit">Filtrar</h2>
       <div class="mvf-sec">
         <label class="mvf-lbl" for="mvf-tipo">Tipo de movimiento</label>
-        <span class="mvf-sel mvf-sel--tipo"><select id="mvf-tipo"><option value="todos">Todos</option><option value="aportes">Aportes</option><option value="retiros">Retiros</option><option value="transferencias">Transferencias</option></select><img src="assets/mov/chevron-down.svg" width="16" height="16" alt=""></span>
-        <div class="mvf-tags" data-para="mvf-tipo" role="group" aria-label="Tipo de movimiento"><button type="button" class="mv-tipo" data-v="todos" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Todos <span class="mv-cuenta" data-cuenta="todos"></span></button><button type="button" class="mv-tipo" data-v="aportes" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Aportes <span class="mv-cuenta" data-cuenta="aportes"></span></button><button type="button" class="mv-tipo" data-v="retiros" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Retiros <span class="mv-cuenta" data-cuenta="retiros"></span></button><button type="button" class="mv-tipo" data-v="transferencias" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Transferencias <span class="mv-cuenta" data-cuenta="transferencias"></span></button></div>
+        <span class="mvf-sel mvf-sel--tipo"><select id="mvf-tipo"><option value="todos">Todos</option><option value="aportes">Todos los aportes</option><option value="vigentes">Aportes vigentes</option><option value="retiros">Retiros</option><option value="transferencias">Transferencias</option></select><img src="assets/mov/chevron-down.svg" width="16" height="16" alt=""></span>
+        <div class="mvf-tags" data-para="mvf-tipo" role="group" aria-label="Tipo de movimiento"><button type="button" class="mv-tipo" data-v="todos" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Todos <span class="mv-cuenta" data-cuenta="todos"></span></button><button type="button" class="mv-tipo" data-v="aportes" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Todos los aportes <span class="mv-cuenta" data-cuenta="aportes"></span></button><button type="button" class="mv-tipo" data-v="vigentes" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Aportes vigentes <span class="mv-cuenta" data-cuenta="vigentes"></span></button><button type="button" class="mv-tipo" data-v="retiros" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Retiros <span class="mv-cuenta" data-cuenta="retiros"></span></button><button type="button" class="mv-tipo" data-v="transferencias" aria-pressed="false"><svg class="mv-tipo-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Transferencias <span class="mv-cuenta" data-cuenta="transferencias"></span></button></div>
       </div>
       <div class="mvf-sec">
         <label class="mvf-lbl" for="mvf-periodo">Periodo</label>
