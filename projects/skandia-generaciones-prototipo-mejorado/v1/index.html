@@ -277,6 +277,16 @@ body sk-avatar.sk-avatar--small .sk-avatar__initials { font-size: var(--txt-etiq
 .bloque--aviso { gap: var(--sk-space-xs); }
 .grupo-seg { display: grid; gap: var(--sk-space-xxs); max-width: none; }
 .grupo-seg__rotulo { color: var(--sk-color-text-muted); font-size: var(--txt-etiqueta); font-weight: 600; }
+/* «De la sociedad conyugal / patrimonial» (Negocio, 2026-12-11) es más larga que las otras opciones. Por debajo de 600 px las opciones se apilan (una por fila, a todo el ancho) para que el texto quepa en una línea; el botón puede crecer en alto en vez de cortarlo. El bundle fija height: 40px !important. */
+:root sk-select-button:is([data-o="clase"], [data-o="claseSolo"]) .p-selectbutton { height: auto; }
+:root sk-select-button:is([data-o="clase"], [data-o="claseSolo"]) .p-selectbutton .p-togglebutton { height: auto !important; min-height: 40px; }
+@media (max-width: 599.98px) {
+  :root sk-select-button:is([data-o="clase"], [data-o="claseSolo"]) .p-selectbutton { flex-direction: column; }
+  :root sk-select-button:is([data-o="clase"], [data-o="claseSolo"]) .p-selectbutton .p-togglebutton { flex: 0 0 auto; width: 100%; margin-left: 0; }
+  :root sk-select-button:is([data-o="clase"], [data-o="claseSolo"]) .p-selectbutton .p-togglebutton + .p-togglebutton { margin-top: -1px; }
+  :root sk-select-button:is([data-o="clase"], [data-o="claseSolo"]) .p-selectbutton .p-togglebutton:first-child { border-radius: 6px 6px 0 0; }
+  :root sk-select-button:is([data-o="clase"], [data-o="claseSolo"]) .p-selectbutton .p-togglebutton:last-child { border-radius: 0 0 6px 6px; }
+}
 .puntos { margin: 0; padding-left: var(--sk-space-l); display: grid; gap: var(--sk-space-xs); color: var(--sk-color-text-muted); }
 .fila-enlace { display: flex; }
 .emisor { font-weight: 600; }
@@ -2730,8 +2740,12 @@ const app = {
   cierre: { decide: [], proxima: null },
 };
 
+/* Cómo se llama el régimen de la pareja: «sociedad patrimonial» con unión marital de hecho y «sociedad conyugal» en los demás casos
+   (misma regla que socLbl() del HTML de Legal). Es una función para que se lea cada vez que se pinta, no al cargar. */
+function nombreSociedad() { const p = M.S && M.S.pareja; return p && p.tipo === 'umh' ? 'sociedad patrimonial' : 'sociedad conyugal'; }
+
 /* ─────────── Opciones de los campos ─────────── */
-const op = (arr) => arr.map(([value, label]) => ({ value, label }));
+const op =(arr) => arr.map(([value, label]) => ({ value, label }));
 const OPC = {
   sino: op([['si', 'Sí'], ['no', 'No']]),
   sinonose: op([['si', 'Sí'], ['no', 'No'], ['nose', 'No lo sé']]),
@@ -2739,8 +2753,9 @@ const OPC = {
   sociedad: op([['si', 'Vigente'], ['no', 'Liquidada o no existe']]),
   rango: op(M.RANGOS),
   res: op([['co', 'Sí'], ['ex', 'No']]),
-  clase: op([['s', 'De la sociedad'], ['p', 'Propio'], ['m', 'Parte y parte']]),
-  claseSolo: op([['s', 'De la sociedad'], ['p', 'Propia']]),
+  // Negocio, 2026-12-11: «De la sociedad» a secas se leía como empresa; el nombre depende del tipo de unión (como en el HTML de Legal)
+  get clase() { return op([['s', `De la ${nombreSociedad()}`], ['p', 'Propio'], ['m', 'Parte y parte']]); },
+  get claseSolo() { return op([['s', `De la ${nombreSociedad()}`], ['p', 'Propia']]); },
   vinc: op([['doble', 'De padre y madre'], ['simple', 'Solo de padre o de madre']]),
   parentesco: op([['Padre', 'Padre'], ['Madre', 'Madre'], ['Abuelo', 'Abuelo'], ['Abuela', 'Abuela']]),
   via: op([['nose', 'Aún no lo sé'], ['testamento', 'Testamento'], ['seguro', 'Seguro de vida'], ['fiducia', 'Fiducia']]),
@@ -3355,7 +3370,7 @@ const textoFalta = (f) => (f.length ? `Falta ${listaY(f)}.` : '');
 const NOTAS = {
   apertura: [['¿Qué es esto?', 'Una conversación para ordenar lo que quieres dejar a tu familia. No es una venta ni un trámite.'], ['Ten en cuenta', 'Es una simulación: no hace falta que los datos sean reales. Si el tema pesa, puedes seguir otro día.']],
   familia: [['¿Por qué te lo preguntamos?', 'Con tu familia sabemos quién recibiría qué según la ley. El árbol se dibuja mientras avanzas.'], ['Ten en cuenta', 'Puedes escribir un nombre, un alias o solo el parentesco. Si alguien ya falleció, cuéntalo: sus hijos pueden heredar en su lugar.']],
-  patrimonio: [['¿Por qué te lo preguntamos?', 'Con lo que tienes se calcula cuánto pasaría por la sucesión y cuánto costaría.'], ['Ten en cuenta', 'Con valores aproximados basta. Si tienes pareja y no sabes de quién es un bien, déjalo «De la sociedad»: queda anotado como supuesto.']],
+  patrimonio: () => [['¿Por qué te lo preguntamos?', 'Con lo que tienes se calcula cuánto pasaría por la sucesión y cuánto costaría.'], ['Ten en cuenta', `Con valores aproximados basta. Si tienes pareja y no sabes de quién es un bien, déjalo «De la ${nombreSociedad()}»: queda anotado como supuesto.`]],
   tienes: [['¿Por qué te lo preguntamos?', 'Lo que ya tienes resuelto cambia lo que le llega a tu familia y qué alternativas aplican.'], ['Ten en cuenta', 'Marca solo lo que sea cierto hoy. Un testamento antiguo se revisa con un abogado.']],
   llega: [['¿De dónde sale esta cifra?', 'Lo que dejas, menos el impuesto de los herederos y el costo del trámite. El rango muestra cuánto puede variar.']],
   reparto: [['¿Cómo leerlo?', 'Toca cada persona del árbol para ver su parte. La mitad obligatoria la decide la ley; la otra mitad la puedes decidir tú con un testamento.']],
@@ -3364,7 +3379,7 @@ const NOTAS = {
   detalle: [['¿Para qué sirve?', 'Para consultar con calma. Nada de aquí hace falta para decidir.']],
 };
 function notaHTML(k) {
-  const n = NOTAS[k];
+  const bruta = NOTAS[k], n = typeof bruta === 'function' ? bruta() : bruta; // una nota puede ser función cuando cita algo que cambia con el caso
   if (!n) return '';
   return `<details class="nota-info"><summary><i class="pi pi-info-circle" aria-hidden="true"></i><span>${n[0][0]}</span><i class="pi pi-chevron-down" aria-hidden="true"></i></summary><div class="nota-info__cuerpo">${n.map(([t, d]) => `<p><b>${/[?.]$/.test(t) ? t : `${t}.`}</b> ${d}</p>`).join('')}</div></details>${why('notas-informativas')}${k === 'apertura' ? why('preparar-antes') : ''}`;
 }
@@ -3749,7 +3764,7 @@ function suposicionHTML() {
   const S = M.S;
   if (!(S.pareja.tiene === 'si' && S.pareja.sociedad === 'si')) return '';
   const propios = Object.values(S.b).filter((b) => b && b.v > 0 && b.c !== 's').length;
-  return `<p class="suposicion"><i class="pi pi-info-circle" aria-hidden="true"></i><span>Contamos todos los bienes como de la sociedad conyugal${propios ? `, menos ${propios === 1 ? 'el que marcaste' : 'los ' + propios + ' que marcaste'} como propio${propios === 1 ? '' : 's'}` : ''}. Cambia «¿De quién es?» si no es así.</span></p>`;
+  return `<p class="suposicion"><i class="pi pi-info-circle" aria-hidden="true"></i><span>Contamos todos los bienes como de la ${nombreSociedad()}${propios ? `, menos ${propios === 1 ? 'el que marcaste' : 'los ' + propios + ' que marcaste'} como propio${propios === 1 ? '' : 's'}` : ''}. Cambia «¿De quién es?» si no es así.</span></p>`;
 }
 
 def('c/patrimonio', 'c', 'Tu patrimonio', () => {
@@ -3790,18 +3805,19 @@ def('c/patrimonio', 'c', 'Tu patrimonio', () => {
 const ICONO_OBJ = { liquidez: 'pi-bolt', rentas: 'pi-wallet', legado: 'pi-gift', armonia: 'pi-users', tributaria: 'pi-percentage', empresaObj: 'pi-building' };
 const opcionHTML = (k, texto) => `<div class="opcion"><span class="opcion__ico" aria-hidden="true"><i class="pi ${ICONO_OBJ[k] || 'pi-star'}"></i></span>${campoChk(`objs.${k}`, texto)}</div>`;
 const OBJS = [['liquidez', 'Que a mi familia le llegue dinero pronto'], ['rentas', 'Que quien queda pueda vivir de rentas'], ['legado', 'Dejar un legado, con condiciones si hace falta'], ['armonia', 'Evitar conflictos entre quienes heredan'], ['tributaria', 'Pagar solo los impuestos que correspondan'], ['empresaObj', 'Proteger la empresa familiar']];
-const VOL_OPC = { ley: 'Lo que diga la ley', mas: 'Que reciba más', menos: 'Que reciba menos', etapas: 'Por etapas o con condiciones', algo: 'Que reciba algo' };
+/* Negocio, 2026-12-11: sin «Que reciba menos» (a un legitimario no se le baja la legítima y sonaba a desheredar). El motor conserva la clave. */
+const VOL_OPC = { ley: 'Lo que diga la ley', mas: 'Que reciba más', etapas: 'Por etapas o con condiciones', algo: 'Que reciba algo' };
 
 function voluntadHTML() {
   const F = M.famState(), filas = [];
   if (F.pareja) filas.push(['Tu pareja', 'volPareja', ['ley', 'mas', 'etapas']]);
-  F.estirpes.forEach((p) => filas.push([nombreDe(p), `personas.${M.S.personas.indexOf(p)}.vol`, ['ley', 'mas', 'menos', 'etapas']]));
-  if (!F.estirpes.length) { F.asc.forEach((p) => filas.push([nombreDe(p), `personas.${M.S.personas.indexOf(p)}.vol`, ['ley', 'mas', 'menos', 'etapas']])); }
+  F.estirpes.forEach((p) => filas.push([nombreDe(p), `personas.${M.S.personas.indexOf(p)}.vol`, ['ley', 'mas', 'etapas']]));
+  if (!F.estirpes.length) { F.asc.forEach((p) => filas.push([nombreDe(p), `personas.${M.S.personas.indexOf(p)}.vol`, ['ley', 'mas', 'etapas']])); }
   F.otros.forEach((p) => filas.push([nombreDe(p), `personas.${M.S.personas.indexOf(p)}.vol`, ['algo', 'etapas']]));
   if (!filas.length) return '<p class="vacio">Cuando agregues personas en «Tu familia», aquí eliges qué quieres para cada una.</p>';
   return `<ul class="voluntad">${filas.map(([n, ruta, claves]) => `<li><span class="voluntad__n">${esc(n)}</span><sk-input-select data-b="${ruta}" data-t="sel" data-o="vol-${claves.join('-')}" label="¿Qué quieres para ${A(n === 'Tu pareja' ? 'tu pareja' : n)}?"></sk-input-select></li>`).join('')}</ul>`;
 }
-['ley-mas-etapas', 'ley-mas-menos-etapas', 'algo-etapas'].forEach((k) => { OPC['vol-' + k] = k.split('-').map((c) => ({ value: c, label: VOL_OPC[c] })); });
+['ley-mas-etapas', 'algo-etapas'].forEach((k) => { OPC['vol-' + k] = k.split('-').map((c) => ({ value: c, label: VOL_OPC[c] })); });
 
 /* ─────────────────────────── Personas beneficiarias del seguro de vida ───────────────────────────
    Ajuste acordado con Negocio (2026-11-25). Se precargan las personas que ya están en «Tu familia», cada una con su porcentaje
@@ -4472,7 +4488,7 @@ function tipsTablero(r) {
     eqImp: impItems.length
       ? cuentaTip('eq-impuesto', impItems, 'en total', c.imp, { intro: 'Es la ganancia ocasional de cada heredero (15 % de lo que recibe, después de restar las exenciones).' })
       : explicaTip('eq-impuesto', 'Con lo que registraste, las exenciones de la ley cubren lo que reciben los herederos y no pagan ganancia ocasional.'),
-    eqTram: cuentaTip('eq-tramite', tramItems, 'en total', c.tram, { intro: 'Es el costo estimado del trámite (honorarios, derechos notariales y registro) y, con sociedad conyugal, el traslado de los bienes de la sociedad.' }),
+    eqTram: cuentaTip('eq-tramite', tramItems, 'en total', c.tram, { intro: `Es el costo estimado del trámite (honorarios, derechos notariales y registro) y, con ${nombreSociedad()}, el traslado de los bienes de esa sociedad.` }),
     eqLlega: cuentaTip('eq-llega', textoLlega(c), 'le llegan', c.cen),
   };
 }
@@ -4490,7 +4506,7 @@ function tipsPersona(f, R) {
   const r = f.r || {}, t = {};
   const partes = [['Los gananciales', f.gan], ['la herencia', f.asig], ['el seguro de vida', f.sg], ['el impuesto', -f.imp], ['los gastos del trámite', -f.gas]].filter((x) => Math.abs(x[1]) >= 1);
   t.neto = partes.length ? cuentaTip(`persona-${f.id}-neto`, partes, 'le queda', f.neto) : '';
-  t.gan = f.gan ? cuentaLibre(`persona-${f.id}-gan`, (m) => `La mitad del haber social neto (${m(R.HSN)}) es de tu pareja por la sociedad conyugal: ${m(f.gan)}. No es herencia ni paga impuesto.`, R.HSN / 2, f.gan) : '';
+  t.gan = f.gan ? cuentaLibre(`persona-${f.id}-gan`, (m) => `La mitad del haber social neto (${m(R.HSN)}) es de tu pareja por la ${nombreSociedad()}: ${m(f.gan)}. No es herencia ni paga impuesto.`, R.HSN / 2, f.gan) : '';
   t.asig = f.asig ? (r.fr ? cuentaLibre(`persona-${f.id}-asig`, (m) => `De la masa sucesoral (${m(R.M)}) le corresponde el ${pctf(r.fr, 0)}${r.repr ? ' por representación' : ''}: ${m(f.asig)}.`, R.M * r.fr, f.asig) : explicaTip(`persona-${f.id}-asig`, 'Lo que recibe de la masa sucesoral.')) : '';
   t.sg = f.sg ? explicaTip(`persona-${f.id}-sg`, `Parte que le corresponde del seguro de vida (${fmtMc(R.segTot)} en total), por el porcentaje que designaste o, si no designaste, como dice la ley. Llega directo, sin pasar por la sucesión.`) : '';
   t.imp = f.imp ? explicaTip(`persona-${f.id}-imp`, f.tipImp || 'Es el 15 % de lo que recibe, después de restar las exenciones de la ley.') : '';
@@ -4525,13 +4541,14 @@ function tipsLiquidacion(R) {
   const t = {};
   t.bienes = explicaTip('liq-bienes', 'Es la suma de los valores que registraste en «Tu patrimonio» y en tus productos Skandia.');
   if (R.sc) {
-    t.deudasSoc = explicaTip('liq-deudas-sociedad', 'Las deudas vigentes que son de la sociedad conyugal.');
-    t.haber = cuentaTip('liq-haber', [['Los bienes de la sociedad', R.AS], ['las deudas de la sociedad', -R.DS]], 'haber social neto', R.HSN);
-    t.ganPareja = cuentaLibre('liq-gan-pareja', (m) => `La mitad del haber social neto (${m(R.HSN)}) es de tu pareja por la sociedad conyugal: ${m(R.gan)}. No es herencia.`, R.HSN / 2, R.gan);
+    const soc = nombreSociedad();
+    t.deudasSoc = explicaTip('liq-deudas-sociedad', `Las deudas vigentes que son de la ${soc}.`);
+    t.haber = cuentaTip('liq-haber', [[`Los bienes de la ${soc}`, R.AS], [`las deudas de la ${soc}`, -R.DS]], 'haber social neto', R.HSN);
+    t.ganPareja = cuentaLibre('liq-gan-pareja', (m) => `La mitad del haber social neto (${m(R.HSN)}) es de tu pareja por la ${soc}: ${m(R.gan)}. No es herencia.`, R.HSN / 2, R.gan);
     t.tuParte = cuentaLibre('liq-tu-parte-sociedad', (m) => `La otra mitad del haber social neto (${m(R.HSN)}) es tuya: ${m(R.HSN / 2)}.`, R.HSN / 2, R.HSN / 2);
-    t.propios = explicaTip('liq-propios', 'Los bienes que marcaste como propios, que no son de la sociedad.');
-    t.deudasProp = explicaTip('liq-deudas-propias', 'Las deudas vigentes que son tuyas, no de la sociedad. Las que cubre un seguro no se descuentan.');
-    t.parte = cuentaTip('liq-parte', [['Tu parte de la sociedad', R.HSN / 2], ['tus bienes propios, ya sin sus deudas', R.propNet]], 'tu parte del patrimonio', R.MB);
+    t.propios = explicaTip('liq-propios', `Los bienes que marcaste como propios, que no son de la ${soc}.`);
+    t.deudasProp = explicaTip('liq-deudas-propias', `Las deudas vigentes que son tuyas, no de la ${soc}. Las que cubre un seguro no se descuentan.`);
+    t.parte = cuentaTip('liq-parte', [[`Tu parte de la ${soc}`, R.HSN / 2], ['tus bienes propios, ya sin sus deudas', R.propNet]], 'tu parte del patrimonio', R.MB);
   } else {
     t.deudasProp = explicaTip('liq-deudas', 'Las deudas vigentes que no cubre un seguro.');
     t.parte = cuentaTip('liq-parte', [['Los bienes declarados', R.A], ['las deudas sin seguro', -R.DNC]], 'tu parte del patrimonio', R.MB);
@@ -4546,14 +4563,14 @@ function tipsCostos(R) {
   return {
     imp: impItems.length ? cuentaTip('costos-impuesto', impItems, 'en total', R.GOher, { intro: 'Es la ganancia ocasional de cada heredero (15 % de lo que recibe, después de las exenciones).' }) : explicaTip('costos-impuesto', 'Con lo que registraste, las exenciones de la ley cubren lo que reciben los herederos.'),
     proc: explicaTip('costos-proceso', M.procTip()),
-    tras: R.traslado ? cuentaLibre('costos-traslado', (m) => `Los derechos del traslado de los inmuebles de la sociedad (${m(R.trasladoInm)}) más la escritura de la liquidación de la sociedad (${m(R.escGan)}): ${m(R.traslado)}.`, R.trasladoInm + R.escGan, R.traslado) : '',
+    tras: R.traslado ? cuentaLibre('costos-traslado', (m) => `Los derechos del traslado de los inmuebles de la ${nombreSociedad()} (${m(R.trasladoInm)}) más la escritura de la liquidación de la ${nombreSociedad()} (${m(R.escGan)}): ${m(R.traslado)}.`, R.trasladoInm + R.escGan, R.traslado) : '',
     costo: cuentaTip('costos-total', [['El impuesto de los herederos', R.GOher], ['el proceso de sucesión', R.g8], ['el traslado de gananciales', R.traslado]], 'costo estimado', R.cost.cen),
   };
 }
 
 /* ─── El cuadro por persona: cada columna dice qué es ─── */
 const TIPS_COLUMNAS = {
-  gan: 'La mitad de la sociedad conyugal que ya era de tu pareja. No es herencia y no paga impuesto.',
+  get gan() { return `La mitad de la ${nombreSociedad()} que ya era de tu pareja. No es herencia y no paga impuesto.`; },
   asig: 'Lo que recibe de la masa sucesoral, por ley o, si lo simulas, por tu decisión.',
   sg: 'El seguro de vida que recibe directamente, sin pasar por la sucesión.',
   imp: 'Ganancia ocasional: 15 % de lo que recibe, después de restar las exenciones de la ley.',
@@ -4771,7 +4788,7 @@ function capSigue() {
 /* ─────────── 5. Más detalle ─────────── */
 function liquidacionHTML(R) {
   const t = tipsLiquidacion(R);
-  const L = [['', 'Bienes declarados', R.A, 0, t.bienes], R.sc ? ['−', 'Deudas de la sociedad', R.DS, 0, t.deudasSoc] : null, R.sc ? ['=', 'Haber social neto', R.HSN, 1, t.haber] : null, R.sc ? ['½', 'Gananciales de tu pareja (no son herencia)', R.gan, 0, t.ganPareja] : null, R.sc ? ['½', 'Tu parte de la sociedad', R.HSN / 2, 0, t.tuParte] : null, R.sc ? ['+', 'Tus bienes propios', R.AP, 0, t.propios] : null,
+  const L = [['', 'Bienes declarados', R.A, 0, t.bienes], R.sc ? ['−', `Deudas de la ${nombreSociedad()}`, R.DS, 0, t.deudasSoc] : null, R.sc ? ['=', 'Haber social neto', R.HSN, 1, t.haber] : null, R.sc ? ['½', 'Gananciales de tu pareja (no son herencia)', R.gan, 0, t.ganPareja] : null, R.sc ? ['½', `Tu parte de la ${nombreSociedad()}`, R.HSN / 2, 0, t.tuParte] : null, R.sc ? ['+', 'Tus bienes propios', R.AP, 0, t.propios] : null,
     ['−', R.sc ? 'Tus deudas propias' : 'Deudas sin seguro', R.sc ? R.DP : R.DNC, 0, t.deudasProp], ['=', 'Tu parte del patrimonio', R.MB, 1, t.parte], R.E_ben ? ['−', 'Inversiones con persona beneficiaria (fuera de la sucesión)', R.E_ben, 0, t.ben] : null, ['=', 'Masa sucesoral', R.M, 1, t.masa], R.E_ext ? ['', 'De ella, en el exterior (proceso aparte)', R.E_ext, 0, t.ext] : null].filter(Boolean);
   return `<div class="liq">${L.map((x) => `<div class="${x[3] ? 'liq__tot' : ''}"><span><span class="liq__op" aria-hidden="true">${x[0]}</span>${x[1]}${x[4] || ''}</span><b class="num">${fmt(x[2])}</b></div>`).join('')}</div>
     <p class="ayuda">${R.sc ? 'Liquidación de la sociedad conyugal: arts. 1771 y siguientes del Código Civil, Ley 28 de 1932 y, para la unión marital, Ley 54 de 1990. ' : ''}Las deudas que cubre un seguro no se descuentan: el seguro las paga.</p>`;
